@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Календарь</title>
 <link rel="manifest" href="manifest.json">
+<script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -206,6 +208,12 @@ li.pop .tt{animation:fd .35s ease}
 .day.rel{position:relative}
 .tap{position:absolute;right:3px;bottom:3px;width:18px;height:18px;border-radius:50%;background:rgba(120,130,160,.4);box-shadow:0 0 0 4px rgba(120,130,160,.18)}
 .arr{text-align:center;font-size:12px;color:var(--mute)}
+.hidden{display:none!important}
+.accb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.accb .big{margin-top:0;font-size:14px;padding:0 6px}
+.big.alt{background:var(--bg);color:var(--ink)}
+.big:disabled{opacity:.5}
+.accwho{font-size:15px;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -562,6 +570,85 @@ function helpSteps(c){
 function sg(k,o){return seg(o,String(st[k]),function(v){sv(k,v);});}
 function sv(k,v){st[k]=typeof DEF[k]==='number'?+v:v;ss();ap();drawWd();draw();drawCats();drawSet();}
 function sph(t,c){var h=el('div','sph'),b=el('button','ic','‹');b.setAttribute('aria-label','Назад');b.onclick=function(){sp='';se=null;drawSet();window.scrollTo(0,0);};h.append(b,el('h2','',t));c.append(h);}
+var firebaseConfig={
+  apiKey:"AIzaSyD55H_hdRzUmD0poJSBOiyc6_aBT6zh0Rk",
+  authDomain:"calendar-c833f.firebaseapp.com",
+  projectId:"calendar-c833f",
+  storageBucket:"calendar-c833f.firebasestorage.app",
+  messagingSenderId:"65324334317",
+  appId:"1:65324334317:web:291444994add3d3a2a60e4"
+};
+var fbReady=false,accBusy=false,accUI=null;
+function fbErr(e){
+  var m={
+    'auth/invalid-email':'Некорректный адрес почты',
+    'auth/missing-email':'Введите адрес почты',
+    'auth/missing-password':'Введите пароль',
+    'auth/weak-password':'Пароль слишком короткий: минимум 6 символов',
+    'auth/email-already-in-use':'Эта почта уже зарегистрирована. Нажмите «Войти»',
+    'auth/user-not-found':'Неверная почта или пароль',
+    'auth/wrong-password':'Неверная почта или пароль',
+    'auth/invalid-credential':'Неверная почта или пароль',
+    'auth/invalid-login-credentials':'Неверная почта или пароль',
+    'auth/user-disabled':'Этот аккаунт отключён',
+    'auth/too-many-requests':'Слишком много попыток. Попробуйте позже',
+    'auth/network-request-failed':'Нет соединения с интернетом',
+    'auth/operation-not-allowed':'Вход по почте не включён в Firebase (Authentication, Sign-in method)'
+  };
+  return m[e&&e.code]||('Ошибка входа'+(e&&e.code?': '+e.code:''));
+}
+function showAcc(u){
+  if(!accUI)return;
+  accUI.form.classList.toggle('hidden',!!u);
+  accUI.prof.classList.toggle('hidden',!u);
+  if(u){accUI.mail.textContent=u.email||'';accUI.sub.textContent='Дела пока хранятся только на этом устройстве.';}
+  else if(fbReady)accUI.sub.textContent='Войдите, чтобы привязать календарь к аккаунту. Дела пока хранятся на этом устройстве.';
+}
+function setAccBusy(b){accBusy=b;accUI.btns.forEach(function(x){x.disabled=b;});}
+function buildAcc(){
+  var c=el('section','card'),f=el('div','hidden'),pr=el('div','hidden'),sub=el('div','sub2','Проверяем вход…');
+  c.id='acc';c.append(el('h2','','Аккаунт'),sub);
+  var em=el('input','in');em.type='email';em.placeholder='Email';em.autocomplete='email';em.setAttribute('aria-label','Email');
+  var pw=el('input','in');pw.type='password';pw.placeholder='Пароль, минимум 6 символов';pw.autocomplete='current-password';pw.setAttribute('aria-label','Пароль');pw.style.marginTop='8px';
+  var row=el('div','accb'),bi=el('button','big','Войти'),br=el('button','big alt','Зарегистрироваться');
+  row.append(bi,br);f.append(em,pw,row);
+  var who=el('div','accwho'),mail=el('b'),bo=el('button','big red','Выйти');
+  who.append('Вы вошли как: ',mail);pr.append(who,bo);
+  c.append(f,pr);
+  accUI={form:f,prof:pr,mail:mail,sub:sub,em:em,pw:pw,btns:[bi,br,bo]};
+  function run(kind){
+    if(accBusy)return;
+    if(!fbReady){toast('Вход недоступен: не удалось подключиться к Firebase');return;}
+    var e=em.value.trim(),w=pw.value;
+    if(!e||!w){toast('Введите почту и пароль');return;}
+    if(kind==='up'&&w.length<6){toast('Пароль слишком короткий: минимум 6 символов');return;}
+    setAccBusy(true);
+    var a=firebase.auth(),job=kind==='in'?a.signInWithEmailAndPassword(e,w):a.createUserWithEmailAndPassword(e,w);
+    job.then(function(){pw.value='';toast(kind==='in'?'Вы вошли':'Аккаунт создан, вы вошли');})
+       .catch(function(x){toast(fbErr(x));})
+       .then(function(){setAccBusy(false);});
+  }
+  bi.onclick=function(){run('in');};
+  br.onclick=function(){run('up');};
+  pw.onkeydown=function(e){if(e.key==='Enter')run('in');};
+  bo.onclick=function(){
+    if(!fbReady||accBusy)return;
+    setAccBusy(true);
+    firebase.auth().signOut().then(function(){toast('Вы вышли из аккаунта');}).catch(function(x){toast(fbErr(x));}).then(function(){setAccBusy(false);});
+  };
+  return c;
+}
+var accCard=buildAcc();
+function startAuth(){
+  try{
+    if(!window.firebase)throw new Error('sdk');
+    firebase.initializeApp(firebaseConfig);fbReady=true;
+    firebase.auth().onAuthStateChanged(function(u){showAcc(u);});
+  }catch(e){
+    fbReady=false;showAcc(null);
+    accUI.sub.textContent='Вход сейчас недоступен: не удалось подключиться к Firebase. Календарь работает без аккаунта.';
+  }
+}
 function drawSet(){
   var v=$('setv');v.textContent='';
   var c=el('section','card');
@@ -570,7 +657,7 @@ function drawSet(){
     [['look','Внешний вид','Тема и цвет интерфейса',12],['cal','Календарь','Как показываются дела',14],['cat','Категории','Категории или только цвет',17],['help','Как пользоваться','Короткий гид с картинками',16]].forEach(function(a){
       var r=el('button','hub'),i=el('span','cb'),t=el('div');i.append(svg(a[3],'currentColor',18));t.append(el('b','',a[1]),el('small','',a[2]));
       r.append(i,t,el('small','','›'));r.onclick=function(){sp=a[0];drawSet();window.scrollTo(0,0);};c.append(r);});
-    v.append(c);return;
+    v.append(accCard,c);return;
   }
   if(sp==='look'){
     sph('Внешний вид',c);
@@ -659,6 +746,7 @@ shh.addEventListener('pointerup',endDrag);shh.addEventListener('pointercancel',e
 $('bk').onclick=closeSh;
 [['c',14,'Календарь'],['s',15,'Настройки']].forEach(function(a){var b=el('button');b.append(svg(a[1],'currentColor',22),el('span','',a[2]));b.onclick=function(){setTab(a[0]);};$('tb').append(b);});
 ap();drawWd();drawCats();$('cm').hidden=vm==='l';$('ag').hidden=vm!=='l';draw();setTab('c');
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startAuth);else startAuth();
   if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js');
