@@ -659,6 +659,11 @@ shh.addEventListener('pointerup',endDrag);shh.addEventListener('pointercancel',e
 $('bk').onclick=closeSh;
 [['c',14,'Календарь'],['s',15,'Настройки']].forEach(function(a){var b=el('button');b.append(svg(a[1],'currentColor',22),el('span','',a[2]));b.onclick=function(){setTab(a[0]);};$('tb').append(b);});
 ap();drawWd();drawCats();$('cm').hidden=vm==='l';$('ag').hidden=vm!=='l';draw();setTab('c');
+  if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js');
+  });
+  }
 })();
 </script>
 </body>
