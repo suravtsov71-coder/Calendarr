@@ -23,7 +23,7 @@ button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;transition:transform .24s cubic-bezier(.34,1.56,.64,1),background-color .15s ease,box-shadow .15s ease,opacity .15s ease}
 button:active{transform:scale(.95);transition-duration:.08s}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.app{max-width:440px;margin:0 auto;padding:10px 8px 84px;display:grid;gap:10px;animation:fi .2s ease}
+.app{max-width:440px;margin:0 auto;padding:10px 8px 84px;display:grid;gap:10px;animation:fu .24s cubic-bezier(.2,.8,.3,1)}
 #cm,#ag{display:grid;gap:10px}
 .card{background:var(--card);border-radius:20px;padding:14px;border:1px solid var(--line);min-width:0}
 h2{font-size:18px;letter-spacing:-.01em;margin-bottom:4px}
@@ -36,7 +36,7 @@ textarea.in{height:auto;padding:10px 12px;resize:none;display:block}
 .ttl span{color:var(--mute);font-weight:500}
 .ttl i{font-style:normal;color:var(--mute);font-size:13px;margin-left:2px}
 .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:20px;color:var(--mute);background:var(--bg);flex:none}
-.today{height:34px;padding:0 10px;border-radius:10px;background:var(--soft);font-weight:600;font-size:13px;flex:none}
+.vb{background:var(--soft);color:var(--ink)}
 .wd,.grid,.mg{display:grid;gap:2px}
 .wd,.grid{gap:1px}
 #cal{margin:0 -8px;border-radius:0;border-left:0;border-right:0;padding:12px 3px}
@@ -218,6 +218,16 @@ li.pop .tt{animation:fd .35s ease}
 .big.alt{background:var(--bg);color:var(--ink)}
 .big:disabled{opacity:.5}
 .accwho{font-size:15px;overflow-wrap:anywhere}
+@keyframes fu{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes fu2{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@keyframes tp{0%{transform:scale(.9)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+.fx{animation:fu2 .24s cubic-bezier(.2,.8,.3,1)}
+.day.tp{animation:tp .3s cubic-bezier(.3,1.3,.5,1)}
+.seg button{transition:color .2s ease,background-color .2s ease,transform .24s cubic-bezier(.34,1.56,.64,1)}
+.seg button.on{position:relative;z-index:1}
+.row:active,.lk:active,.ab:active,.big:active,.pc:active{transform:scale(.97)}
+li,.ar,.dlx{transition:background-color .15s ease,transform .2s ease}
+li:active{transform:scale(.99)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -228,7 +238,7 @@ li.pop .tt{animation:fd .35s ease}
     <section class="card" id="cal" aria-label="Календарь">
       <div class="head">
         <button class="ttl" id="mt" aria-label="Выбрать месяц и год"></button>
-        <button class="today" id="td">Сегодня</button>
+        <button class="ic vb" id="td" aria-label="Вид календаря"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
         <button class="ic" id="pv" aria-label="Назад">‹</button>
         <button class="ic" id="nx" aria-label="Вперёд">›</button>
       </div>
@@ -310,7 +320,13 @@ function tc(a,b){if(a.time&&b.time)return a.time<b.time?-1:a.time>b.time?1:0;if(
 function srt(l){return l.slice().sort(tc);}
 function toast(m){var t=$('ts');t.textContent=m;t.className='show';clearTimeout(toast.h);toast.h=setTimeout(function(){t.className='';},2400);}
 function plural(n,a,b,c){var m=n%100,k=n%10;if(m>10&&m<15)return c;if(k==1)return a;if(k>1&&k<5)return b;return c;}
-function seg(o,cur,fn){var d=el('div','seg');o.forEach(function(a){var b=el('button',a[0]===cur?'on':'',a[1]);b.onclick=function(){fn(a[0]);};d.append(b);});return d;}
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var lastSeg=null,selFx=null,dayFx=false,spShown=null;
+function fade(e){if(RM||!e.animate)return;e.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.2,.8,.3,1)'});}
+function replay(e){e.classList.remove('fx');void e.offsetWidth;e.classList.add('fx');}
+function segMark(key,b){var on=b.parentNode&&b.parentNode.querySelector('.on');lastSeg=on?{key:key,x:on.getBoundingClientRect().left,t:Date.now()}:null;}
+function segFx(key,b){requestAnimationFrame(function(){var m=lastSeg;if(RM||!m||m.key!==key||Date.now()-m.t>800||!b.isConnected||!b.getClientRects().length||!b.animate)return;lastSeg=null;var dx=m.x-b.getBoundingClientRect().left;if(Math.abs(dx)<2)return;b.animate([{transform:'translateX('+dx+'px)'},{transform:'none'}],{duration:280,easing:'cubic-bezier(.3,.9,.3,1)'});});}
+function seg(o,cur,fn){var d=el('div','seg'),key=o.map(function(a){return a[1];}).join('|');o.forEach(function(a){var b=el('button',a[0]===cur?'on':'',a[1]);if(a[0]===cur)segFx(key,b);b.onclick=function(){if(a[0]!==cur)segMark(key,b);fn(a[0]);};d.append(b);});return d;}
 function pills(o,cur,fn){var d=el('div','tabs');o.forEach(function(a){var b=el('button',a[0]===cur?'on':'',a[1]);b.onclick=function(){fn(a[0]);};d.append(b);});return d;}
 function ap(){var r=document.documentElement;if(st.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',st.theme);if(st.acc)r.style.setProperty('--acc',st.acc);else r.style.removeProperty('--acc');r.style.setProperty('--cfs',FS[st.fs]||FS.m);r.style.setProperty('--cln',String(st.ln));}
 var now=new Date(),sel=new Date(now.getFullYear(),now.getMonth(),now.getDate()),view=new Date(sel.getFullYear(),sel.getMonth(),1);
@@ -346,15 +362,16 @@ function drawMonth(){
   var tk=key(now),sk=key(sel);
   for(var i=0;i<cells;i++){
     var d=ad(start,i),k=key(d),wn=(i+st.ws)%7,all=plans[k]||[],open=all.filter(function(p){return !p.done;}),list=srt(st.sd?all:open);
-    var b=el('button','day'+(!wk&&d.getMonth()!==view.getMonth()?' out':'')+((wn===0||wn===6)?' we':'')+(k===tk?' now':'')+(k===sk?' sel':'')+(ms&&ms.d[k]?' pd':''));
+    var b=el('button','day'+(!wk&&d.getMonth()!==view.getMonth()?' out':'')+((wn===0||wn===6)?' we':'')+(k===tk?' now':'')+(k===sk?' sel':'')+(k===selFx?' tp':'')+(ms&&ms.d[k]?' pd':''));
     b.append(el('span','n',d.getDate()));
     fillCell(b,list,wk?6:st.mx);
     b.setAttribute('aria-label',d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+(open.length?', дел: '+open.length:''));
     b.onclick=(function(dd,kk){return function(){
       if(ms){if(ms.d[kk])delete ms.d[kk];else ms.d[kk]=1;drawMonth();drawMs();return;}
-      sel=dd;if(!wk&&dd.getMonth()!==view.getMonth())view=new Date(dd.getFullYear(),dd.getMonth(),1);draw();};})(d,k);
+      sel=dd;if(!wk&&dd.getMonth()!==view.getMonth())view=new Date(dd.getFullYear(),dd.getMonth(),1);selFx=kk;dayFx=true;draw();};})(d,k);
     g.append(b);
   }
+  selFx=null;
 }
 function drawMs(){
   var b=$('msb');b.textContent='';b.className='msb'+(ms?' on':'');if(!ms)return;
@@ -400,6 +417,7 @@ function drawDay(){
   var done=list.filter(function(p){return p.done;}).length;
   $('ds').textContent=list.length?(list.length+' '+plural(list.length,'дело','дела','дел')+' · '+done+' готово'):'';
   var ul=$('ls');ul.textContent='';
+  if(dayFx){dayFx=false;replay(ul);replay($('dh'));}
   if(!list.length)ul.append(el('div','empty','Свободный день'));else list.forEach(function(p){ul.append(item(p,k));});
   var bx=$('dlb');bx.textContent='';var lim=key(ad(sel,45)),up=[];
   Object.keys(plans).forEach(function(k2){if(k2>k&&k2<=lim)plans[k2].forEach(function(p){if(p.dl&&!p.done)up.push({k:k2,p:p});});});
@@ -443,7 +461,7 @@ function drawAg(){
 }
 function drawVm(){
   var v=$('vm');v.textContent='';var od=collect().od.length;
-  [['m','Месяц'],['w','Неделя'],['l','Задачи']].forEach(function(a){var b=el('button',vm===a[0]?'on':'',a[1]);if(a[0]==='l'&&od)b.append(el('span','bd red',od));b.onclick=function(){setVm(a[0]);};v.append(b);});
+  [['m','Месяц'],['w','Неделя'],['l','Задачи']].forEach(function(a){var b=el('button',vm===a[0]?'on':'',a[1]);if(a[0]==='l'&&od)b.append(el('span','bd red',od));if(vm===a[0])segFx('vm',b);b.onclick=function(){if(vm!==a[0])segMark('vm',b);setVm(a[0]);};v.append(b);});
 }
 function setVm(v){vm=v;st.vm=v;ss();$('cm').hidden=v==='l';$('ag').hidden=v!=='l';if(v==='w')view=new Date(sel.getFullYear(),sel.getMonth(),1);setPk(false);draw();}
 function reps(k){
@@ -462,6 +480,7 @@ function showSheet(){shOn=true;var x=$('shx');x.style.maxHeight=Math.min(window.
 function hideSheet(){shOn=false;$('bk').classList.remove('on');$('shx').classList.remove('on');setTimeout(function(){if(!shOn){$('shr').textContent='';$('shb').textContent='';}},420);}
 function closeSh(){sh=null;drawSh();}
 function drawSh(){
+  if(sh&&sh.view){drawViewSh();return;}
   var L=sh&&loc(sh.id);
   if(!L){sh=null;if(shOn)hideSheet();return;}
   if(!shOn)showSheet();
@@ -501,7 +520,7 @@ function drawSh(){
     var ds=reps(k);s.append(el('div','sum','Появится ещё '+rp.n+' '+plural(rp.n,'дело','дела','дел')+', последнее: '+fmt(ds[ds.length-1])));
     var cr=el('button','big','Создать повторы');cr.onclick=function(){var sid=p.s||nid();p.s=sid;ds.forEach(function(y){cp(p,y,sid);});toast('Создано повторов: '+ds.length);sh=null;save();draw();drawSh();};s.append(cr);
   }
-  if(sh.lt===sh.tab)s.scrollTop=sc;sh.lt=sh.tab;
+  if(sh.lt===sh.tab)s.scrollTop=sc;else if(sh.lt)fade(s);sh.lt=sh.tab;
 }
 
 function ilw(){var w=el('div','il');w.setAttribute('aria-hidden','true');return w;}
@@ -562,7 +581,7 @@ function il9(){
 function il10(){var w=ilw(),r=el('div','dlx'),f=el('span','fl','⚑');f.style.color=DC[1].c;r.append(f,el('span','dt','Сдать отчёт'),el('small','','5 дек · через 3 дн.'));w.append(r);return w;}
 function helpSteps(c){
   c.append(el('div','sub2','Десять коротких шагов с картинками.'));
-  [['Выберите день','Нажмите на число. Дела этого дня откроются под календарём. Месяцы листаются свайпом, а сверху можно переключить «Месяц» и «Неделя».',function(){return il1(true);}],
+  [['Выберите день','Нажмите на число. Дела этого дня откроются под календарём. Месяцы листаются свайпом, а сверху можно переключить «Месяц» и «Неделя». Кнопка со слайдерами над календарём открывает настройки вида и быстрый переход к сегодняшнему дню.',function(){return il1(true);}],
    ['Добавьте дело','Впишите название, выберите значок категории и нажмите «+». Время и описание можно добавить по желанию.',il2],
    ['Отметьте выполненное','Нажмите на кружок слева. Название зачеркнётся. Нажмите ещё раз, чтобы вернуть.',il3],
    ['Подробности дела','Нажмите на название. Откроется окно: описание, время, категория и удаление. Потяните его вниз, чтобы закрыть.',il4],
@@ -574,8 +593,31 @@ function helpSteps(c){
    ['Где хранятся дела','Без входа дела хранятся только на этом устройстве, в браузере. Войдите в аккаунт в настройках: дела сохранятся в облаке и будут одинаковыми на телефоне и компьютере.',il8]
   ].forEach(function(a,i){var r=el('div','hs'),h=el('div','hh');h.append(el('span','hn',i+1),el('b','',a[0]));r.append(h,el('p','',a[1]),a[2]());c.append(r);});
 }
+function calOpts(c){
+    c.append(el('div','lab','Предпросмотр'),il1(false));
+    c.append(el('div','lab','Как показывать дела'),sg('cm',[['chips','Плашки'],['lines','Строки'],['dots','Точки']]));
+    if(st.cm!=='dots')c.append(el('div','lab','Размер текста'),sg('fs',[['s','Мелкий'],['m','Средний'],['l','Крупный']]));
+    if(st.cm==='chips')c.append(el('div','lab','Строк в плашке'),sg('ln',[['1','1'],['2','2'],['3','3']]));
+    if(st.cm!=='dots')c.append(el('div','lab','Дел в ячейке месяца'),sg('mx',[['2','2'],['3','3'],['4','4']]));
+    c.append(el('div','lab','Выполненные дела в календаре'),sg('sd',[['0','Скрыть'],['1','Показать']]));
+    c.append(el('div','lab','Неделя начинается с'),sg('ws',[['1','Понедельника'],['0','Воскресенья']]));
+    c.append(el('div','sub2','Повторяющиеся дела отмечаются полоской слева (плашки) или кольцом вместо точки (строки и точки).'));
+}
+function goToday(){now=new Date();sel=new Date(now.getFullYear(),now.getMonth(),now.getDate());view=new Date(sel.getFullYear(),sel.getMonth(),1);setPk(false);selFx=key(sel);dayFx=true;draw();}
+function drawViewSh(){
+  if(!shOn)showSheet();
+  var r=$('shr'),s=$('shb'),sc=s.scrollTop,again=sh.lt==='v';
+  r.textContent='';s.textContent='';
+  var h=el('div','sh-h'),t=el('h2','','Вид календаря'),x=el('button','ic','×');
+  t.style.cssText='flex:1;margin:0';x.setAttribute('aria-label','Закрыть');x.onclick=closeSh;
+  h.append(t,x);r.append(h);
+  var tr=el('button','row');tr.style.marginTop='10px';tr.append(el('span','','Перейти к сегодняшнему дню'),el('small','',fmt(key(new Date()))));
+  tr.onclick=function(){closeSh();goToday();};
+  s.append(tr);calOpts(s);
+  if(again)s.scrollTop=sc;sh.lt='v';
+}
 function sg(k,o){return seg(o,String(st[k]),function(v){sv(k,v);});}
-function sv(k,v){st[k]=typeof DEF[k]==='number'?+v:v;ss();ap();drawWd();draw();drawCats();drawSet();}
+function sv(k,v){st[k]=typeof DEF[k]==='number'?+v:v;ss();ap();drawWd();draw();drawCats();drawSet();if(sh&&sh.view)drawSh();}
 function sph(t,c){var h=el('div','sph'),b=el('button','ic','‹');b.setAttribute('aria-label','Назад');b.onclick=function(){sp='';se=null;drawSet();window.scrollTo(0,0);};h.append(b,el('h2','',t));c.append(h);}
 function hasTasks(p){return Object.keys(p||{}).some(function(k){return p[k]&&p[k].length;});}
 function normPlans(){Object.keys(plans).forEach(function(k){plans[k].forEach(function(p){if(typeof p.c==='number')p.c=OM[p.c]||'imp';});});}
@@ -717,6 +759,7 @@ function startAuth(){
 }
 function drawSet(){
   var v=$('setv');v.textContent='';
+  if(sp!==spShown){spShown=sp;replay(v);}
   var c=el('section','card');
   if(!sp){
     c.append(el('h2','','Настройки'),el('div','sub2','Подстройте календарь под себя.'));
@@ -733,16 +776,7 @@ function drawSet(){
     ['','#4A5BEF','#2E90FA','#2FB67C','#E255A1','#FF9F1C','#A855F7','#FF5A5F'].forEach(function(col){var b=el('button','sq'+(st.acc===col?' on':''),col?'':'Авто');b.style.background=col||'var(--soft)';b.setAttribute('aria-label','Акцентный цвет');b.onclick=function(){sv('acc',col);};sw.append(b);});
     c.append(sw);v.append(c);
   }else if(sp==='cal'){
-    sph('Календарь',c);
-    c.append(el('div','lab','Предпросмотр'),il1(false));
-    c.append(el('div','lab','Как показывать дела'),sg('cm',[['chips','Плашки'],['lines','Строки'],['dots','Точки']]));
-    if(st.cm!=='dots')c.append(el('div','lab','Размер текста'),sg('fs',[['s','Мелкий'],['m','Средний'],['l','Крупный']]));
-    if(st.cm==='chips')c.append(el('div','lab','Строк в плашке'),sg('ln',[['1','1'],['2','2'],['3','3']]));
-    if(st.cm!=='dots')c.append(el('div','lab','Дел в ячейке месяца'),sg('mx',[['2','2'],['3','3'],['4','4']]));
-    c.append(el('div','lab','Выполненные дела в календаре'),sg('sd',[['0','Скрыть'],['1','Показать']]));
-    c.append(el('div','lab','Неделя начинается с'),sg('ws',[['1','Понедельника'],['0','Воскресенья']]));
-    c.append(el('div','sub2','Повторяющиеся дела отмечаются полоской слева (плашки) или кольцом вместо точки (строки и точки).'));
-    v.append(c);
+    sph('Календарь',c);calOpts(c);v.append(c);
   }else if(sp==='cat'){
     sph('Категории',c);c.append(el('div','lab','Как помечать дела'),sg('lm',[['cat','Категории'],['color','Только цвет']]));
     if(st.lm!=='cat'){c.append(el('div','sub2','Дела помечаются только цветом, без значков и названий. Цвет выбирается при добавлении дела и меняется в окне дела.'));v.append(c);return;}
@@ -789,7 +823,7 @@ function add(){
   if(due!==key(sel))toast('Срок: '+fmt(due));
   save();draw();$('ax').focus();
 }
-function shift(n){slide=n;if(vm==='w'){sel=ad(sel,7*n);view=new Date(sel.getFullYear(),sel.getMonth(),1);draw();}else{view=new Date(view.getFullYear(),view.getMonth()+n,1);drawMonth();}}
+function shift(n){slide=n;if(vm==='w'){dayFx=true;sel=ad(sel,7*n);view=new Date(sel.getFullYear(),sel.getMonth(),1);draw();}else{view=new Date(view.getFullYear(),view.getMonth()+n,1);drawMonth();}}
 $('ab').onclick=add;
 $('ax').onkeydown=function(e){if(e.key==='Enter')add();};
 $('dl').onclick=function(){dlOn=!dlOn;this.classList.toggle('on',dlOn);$('dlr').hidden=!dlOn;if(dlOn)$('dd').value=key(sel);};
@@ -799,7 +833,7 @@ $('nx').onclick=function(){if(pk){py++;drawPicker();drawTitle();}else shift(1);}
 $('yp').onclick=function(){py--;drawPicker();drawTitle();};
 $('yn').onclick=function(){py++;drawPicker();drawTitle();};
 $('mt').onclick=function(){setPk(!pk);};
-$('td').onclick=function(){now=new Date();sel=new Date(now.getFullYear(),now.getMonth(),now.getDate());view=new Date(sel.getFullYear(),sel.getMonth(),1);setPk(false);draw();};
+$('td').onclick=function(){sh={view:1};drawSh();};
 var sx=0,sy=0;
 $('cal').addEventListener('touchstart',function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
 $('cal').addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
