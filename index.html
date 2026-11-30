@@ -1157,31 +1157,75 @@ function il1(tap){
   });
   w.append(g);return w;
 }
-function il2(){
-  var w=ilw(),a=el('div','add');a.append(el('div','in','Созвон с командой'),el('div','go','+'));
+function ilSearch(){
+  var w=ilw();
+  var sb=el('div','sbar');sb.style.height='38px';
+  sb.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--mute)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span style="font-size:13px">стоматолог</span>';
+  var it=el('div','sitem');it.style.background='var(--card)';
+  var dot=el('span','sdot');dot.style.background='#19B5A5';
+  var inf=el('div');inf.append(el('b','','Запись к стоматологу'),el('small','','14 декабря · 16:30'));
+  it.append(dot,inf);
+  w.append(sb,it);return w;
+}
+function ilSmartAdd(){
+  var w=ilw();
+  var a=el('div','add');a.append(el('div','in','завтра в 18:00 позвонить маме'),el('div','go','+'));
+  var h=el('div','nlp-hint');h.append(el('span','','Распознано: Дата: завтра · Время: 18:00 → «позвонить маме»'));
   var r=el('div','cats');
-  DC.forEach(function(f,j){var on=j===1,b=el('div','cat');b.style.background=on?f.c:'color-mix(in srgb, '+f.c+' 18%, var(--card))';if(on)b.setAttribute('aria-pressed','true');b.append(svg(f.i,on?'#fff':f.c,17));r.append(b);});
-  r.append(el('div','cn','Работа'));w.append(a,r);return w;
+  DC.forEach(function(f,j){var on=j===4,b=el('div','cat');b.style.width='32px';b.style.height='32px';b.style.background=on?f.c:'color-mix(in srgb, '+f.c+' 18%, var(--card))';b.append(svg(f.i,on?'#fff':f.c,15));r.append(b);});
+  w.append(a,h,r);return w;
 }
-function il3(){
+function ilDayModes(){
+  var w=ilw();
+  var bar=el('div','day-mode-bar');bar.style.margin='0';bar.style.background='var(--card)';
+  bar.append(el('button','','Весь день / Список'),el('button','on','По часам (1:00–23:00)'));
+  var hg=el('div','hgrid');
+  var r1=el('div','h-row');r1.style.minHeight='34px';r1.append(el('div','h-lbl','10:00'));
+  var s1=el('div','h-slot'),ev=el('div','h-ev');ev.style.setProperty('--c','#2E90FA');ev.append(el('strong','','10:00 '),el('span','','Созвон с командой'));s1.append(ev);r1.append(s1);
+  var r2=el('div','h-row');r2.style.minHeight='34px';r2.append(el('div','h-lbl','11:00'),el('div','h-slot'));
+  hg.append(r1,r2);w.append(bar,hg);return w;
+}
+function ilSwipe(){
   var w=ilw(),u=el('ul');
-  function row(done){var f=DC[1],li=el('li',done?'done':'');li.style.borderLeft='4px solid '+f.c;var t=el('div','tx');t.append(el('span','tt','Созвон с командой'));li.append(cbm(f,done),t);return li;}
-  u.append(row(false),el('div','arr','нажали на кружок ↓'),row(true));w.append(u);return w;
+  var f=DC[1],li=el('li');li.style.borderLeft='4px solid '+f.c;
+  var t=el('div','tx');t.append(el('span','tt','Подготовить презентацию'),el('span','sub-badge','✓ 2/3'));
+  li.append(cbm(f,false),t);
+  u.append(li,el('div','arr','← свайп влево: удалить   |   свайп вправо: на завтра →'));
+  w.append(u);return w;
 }
-function il4(){
-  var w=ilw(),h=el('div','sh-h');h.append(cbm(DC[1],false),el('div','in','Созвон с командой'));
-  var d=el('div','in','Обсудить план на неделю');d.style.cssText='height:auto;padding:10px 12px;color:var(--mute);font-weight:400;font-size:14px';
-  w.append(h,segm(0),d);return w;
+function ilChecklist(){
+  var w=ilw(),h=el('div','sh-h');h.append(cbm(DC[2],false),el('div','in','Собрать чемодан'));
+  var cl=el('div','chk-list');
+  [['Паспорт и билеты',true],['Зарядка и наушники',true],['Аптечка',false]].forEach(function(x){
+    var r=el('div','chk-row'+(x[1]?' done':''));r.style.background='var(--card)';
+    var cb=el('input');cb.type='checkbox';cb.checked=x[1];
+    r.append(cb,el('span','',x[0]));cl.append(r);
+  });
+  w.append(h,segm(0),cl);return w;
 }
-function il5(){
-  var w=ilw();w.append(segm(1));
-  [['Завтра','29 ноября'],['Через неделю','5 декабря'],['Другая дата','выбрать']].forEach(function(a){var r=el('div','row');r.append(el('span','',a[0]),el('small','',a[1]));w.append(r);});
+function ilCopyMulti(){
+  var w=ilw();
+  var bar=el('div','msb on');bar.style.margin='0';bar.append(el('span','','Скопировать день в выбранные (2):'),el('span','ab on','Готово'));
+  var r1=el('div','row');r1.style.minHeight='38px';r1.append(el('span','','✓ Утренняя зарядка'),el('small','','08:30'));
+  var r2=el('div','row');r2.style.minHeight='38px';r2.append(el('span','','✓ Витамины'),el('small','','09:00'));
+  w.append(bar,r1,r2);return w;
+}
+function ilRepeatSmart(){
+  var w=ilw();
+  [['Каждые 3 дня',0],['Каждый второй вторник месяца',1],['В последнюю пятницу месяца',0]].forEach(function(a){
+    var r=el('div','row'+(a[1]?' sel':''));r.style.minHeight='40px';r.append(el('span','',a[0]),el('small','',a[1]?'✓':''));w.append(r);
+  });
   return w;
 }
-function il6(){
+function ilAgenda(){
   var w=ilw();
-  [['Каждый день',0],['Каждую неделю',1],['Каждый месяц',0]].forEach(function(a){var r=el('div','row'+(a[1]?' sel':''));r.append(el('span','',a[0]),el('small','',a[1]?'✓':''));w.append(r);});
-  var r4=el('div','row'),s=el('div','st');s.append(el('span','sb','−'),el('b','','4'),el('span','sb','+'));r4.append(el('span','','Сколько раз'),s);w.append(r4);return w;
+  var sg=el('div','seg');sg.style.margin='0';sg.style.background='var(--card)';
+  sg.append(el('button','on','Ближайшие'),el('button','','Просроченные'),el('button','','Сроки'));
+  var c=el('div','card ag');
+  var r1=el('div','ar'),b1=cbm(DC[0],false),t1=el('div','tx');b1.className+=' sm';
+  t1.append(el('span','tt','Сдать отчёт'),el('span','ms red','просрочено на 1 день · 27 ноября'));
+  r1.append(b1,t1,el('span','gb','На сегодня'));
+  c.append(r1);w.append(sg,c);return w;
 }
 function il7(){
   var w=ilw(),c=el('div','crow');c.append(cbm(DC[1],false),el('span','','Работа'),el('small','','▴'));
@@ -1194,25 +1238,20 @@ function il8(){
   s.innerHTML='<svg viewBox="0 0 160 84" width="160" height="84" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="60" y="4" width="40" height="76" rx="8"/><path d="M72 10h16"/><rect x="66" y="20" width="28" height="7" rx="3" stroke="none" fill="#2E90FA" opacity=".6"/><rect x="66" y="32" width="28" height="7" rx="3" stroke="none" fill="#E255A1" opacity=".6"/><rect x="66" y="44" width="28" height="7" rx="3" stroke="none" fill="#2FB67C" opacity=".6"/><path d="M116 38l7 7 13-14" stroke="#2FB67C" stroke-width="3"/></svg>';
   w.append(s);return w;
 }
-function il9(){
-  var w=ilw();w.append(el('div','al','Сегодня · 28 ноября'));
-  var c=el('div','card ag');
-  [[DC[1],'Созвон с командой','10:00 · Работа'],[DC[2],'Купить продукты','Дом']].forEach(function(a){var r=el('div','ar'),b=cbm(a[0],false),t=el('div','tx');b.className+=' sm';t.append(el('span','tt',a[1]),el('span','ms',a[2]));r.append(b,t,el('small','','›'));c.append(r);});
-  w.append(c);return w;
-}
-function il10(){var w=ilw(),r=el('div','dlx'),f=el('span','fl','⚑');f.style.color=DC[1].c;r.append(f,el('span','dt','Сдать отчёт'),el('small','','5 дек · через 3 дн.'));w.append(r);return w;}
 function helpSteps(c){
-  c.append(el('div','sub2','Десять коротких шагов с картинками.'));
-  [['Выберите день','Нажмите на число. Дела этого дня откроются под календарём. Месяцы листаются свайпом, а сверху можно переключить «Месяц» и «Неделя». Кнопка со слайдерами над календарём открывает настройки вида и быстрый переход к сегодняшнему дню.',function(){return il1(true);}],
-   ['Добавьте дело','Впишите название (например, «завтра в 18:00 позвонить маме»), выберите значок категории и нажмите «+». Время и описание можно добавить по желанию.',il2],
-   ['Отметьте выполненное или свайпните','Нажмите на кружок слева, чтобы зачеркнуть дело. Свайп влево удаляет дело, свайп вправо переносит на следующий день.',il3],
-   ['Подробности и чек-лист','Нажмите на название. Откроется окно с описанием, чек-листом, временем, категорией и удалением.',il4],
-   ['Перенос и копия','Копируйте выбранные дела или целый день в другую дату либо отметьте дни в календаре.',il5],
-   ['Повторы','Выберите, как часто повторять и сколько раз. Доступны умные интервалы и удаление одной задачи из серии.',il6],
-   ['Дела со сроком','Включите «⚑ Срок» при добавлении и выберите дату. В календаре у дела будут флажок и пунктирная рамка.',il10],
-   ['Список задач','Вкладка «Задачи» вверху показывает ближайшие дела по дням. Рядом «Просроченные»: их можно перенести на сегодня одним нажатием.',il9],
-   ['Свои категории','В настройках можно сменить цвет и значок категории, подгрузить праздники или настроить внешний вид.',il7],
-   ['Где хранятся дела','Без входа дела хранятся только на этом устройстве, в браузере. Войдите в аккаунт в настройках для облачной синхронизации.',il8]
+  c.append(el('div','sub2','Краткий гид по всем возможностям приложения — от быстрого ввода до синхронизации.'));
+  [
+    ['Навигация, виды и праздники','Нажмите на любую дату, чтобы открыть её план снизу. Листайте месяцы свайпом, нажимайте на название месяца для быстрого перехода к нужному году и переключайте режимы «Месяц», «Неделя» и «Задачи». Кнопка со слайдерами над календарём настраивает вид ячеек (плашки, строки или точки), загружает праздники РФ и возвращает на «Сегодня».',function(){return il1(true);}],
+    ['Быстрый поиск по всем дням','Строка поиска в самом верху ищет дела по названию, заметкам и пунктам чек-листа сразу по всем прошедшим и будущим датам. Нажмите на найденную запись — календарь сам откроет нужный день.',ilSearch],
+    ['Умное добавление дела','Пишите обычными фразами: «завтра в 18:00 позвонить маме», «в пятницу 14:30 врач» или «через 3 дня оплатить интернет». Приложение само определит дату и время, а ниже можно выбрать категорию, добавить описание и включить «⚑ Срок».',ilSmartAdd],
+    ['Список или сетка по часам','В карточке дня можно переключать режим отображения: компактный список («Весь день / Список») или расписание «По часам (1:00–23:00)». Нажмите на любой свободный час в сетке, чтобы сразу назначить дело на это время.',ilDayModes],
+    ['Выполнение и быстрые свайпы','Нажмите на цветной кружок слева, чтобы отметить дело выполненным. Свайп вправо по карточке переносит дело на следующий день, свайп влево — удаляет (внизу появится кнопка «Отменить»).',ilSwipe],
+    ['Детали и чек-лист внутри дела','Нажмите на название дела, чтобы изменить текст, время, категорию, заметки или составить пошаговый чек-лист подзадач. Счётчик выполненных пунктов отображается прямо на карточке дела.',ilChecklist],
+    ['Копирование дня или набора дел','Нажмите кнопку «Копировать» справа от заголовка дня. Отметьте галочками нужные дела (или весь день) и скопируйте их в конкретную дату либо выделите сразу несколько дней прямо в сетке календаря.',ilCopyMulti],
+    ['Умные повторы и сроки (дедлайны)','Во вкладке «Повтор» доступны гибкие графики: каждый день, каждые 3 дня, по будням, каждый второй вторник или последняя пятница месяца. В деталях можно удалить одну задачу из серии. Если включить «⚑ Срок», дело заранее появится в блоке «Скоро срок».',ilRepeatSmart],
+    ['Вкладка «Задачи» и просрочки','Переключитесь вверху на «Задачи», чтобы увидеть все ближайшие дела единой лентой по дням, отследить дедлайны во вкладке «Сроки» и одним нажатием перенести «Просроченные» дела на сегодня.',ilAgenda],
+    ['Свои категории и оформление','В разделе «Настройки → Категории» и «Внешний вид» можно редактировать названия, цвета и значки категорий, добавлять новые из готовых шаблонов, включить режим «Только цвет», а также выбрать светлую, тёмную или автоматическую тему.',il7],
+    ['Облачная синхронизация','Без входа в аккаунт все записи надёжно хранятся локально в вашем браузере. Войдите по почте в разделе «Настройки → Аккаунт», чтобы дела автоматически синхронизировались между телефоном и компьютером.',il8]
   ].forEach(function(a,i){var r=el('div','hs'),h=el('div','hh');h.append(el('span','hn',i+1),el('b','',a[0]));r.append(h,el('p','',a[1]),a[2]());c.append(r);});
 }
 function calOpts(c){
