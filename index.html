@@ -436,7 +436,16 @@ function cp(p,k,sid){
   put(k,q);
 }
 function loc(id){var ks=Object.keys(plans);for(var i=0;i<ks.length;i++){var l=plans[ks[i]];for(var j=0;j<l.length;j++)if(l[j].id===id)return{k:ks[i],p:l[j]};}return null;}
-function tc(a,b){if(a.time&&b.time)return a.time<b.time?-1:a.time>b.time?1:0;if(a.time)return -1;if(b.time)return 1;return a.id-b.id;}
+function isAutoHoliday(p){return !!p.holiday;}
+function tc(a,b){
+  var ah=isAutoHoliday(a),bh=isAutoHoliday(b);
+  if(ah!==bh)return ah?1:-1;
+  if(ah&&bh)return a.id-b.id;
+  if(a.time&&b.time)return a.time<b.time?-1:a.time>b.time?1:0;
+  if(a.time)return -1;
+  if(b.time)return 1;
+  return a.id-b.id;
+}
 function srt(l){return l.slice().sort(tc);}
 function toast(m,onUndo){
   var t=$('ts');t.textContent='';
@@ -468,7 +477,7 @@ function ap(){var r=document.documentElement;if(st.theme==='auto')r.removeAttrib
 var now=new Date(),sel=new Date(now.getFullYear(),now.getMonth(),now.getDate()),view=new Date(sel.getFullYear(),sel.getMonth(),1);
 function ws0(){return ad(sel,-((sel.getDay()-st.ws+7)%7));}
 
-/* Умный парсер естественного ввода (2) */
+/* Умный парсер естественного ввода */
 function parseSmartInput(raw, baseDate){
   var text=raw.trim(), matchedDate=null, matchedTime=null, labels=[];
   var base=new Date(baseDate.getFullYear(),baseDate.getMonth(),baseDate.getDate());
@@ -620,7 +629,6 @@ function parseCustomRepeat(raw, baseDate){
     return null;
   }
 
-  // 1. N-й день недели месяца (например: "каждый второй вторник", "в последнюю пятницу месяца")
   var nth=extractCount(q);
   var dow=extractDow(q);
   if((nth!==null&&dow!==null&&/месяц/i.test(q))||(nth!==null&&dow!==null&&!/(недел|дн|день)/i.test(q))){
@@ -633,7 +641,6 @@ function parseCustomRepeat(raw, baseDate){
     };
   }
 
-  // 2. Конкретные дни недели (например: "по пн, ср и пт", "каждый понедельник и четверг")
   var foundDows=[];
   Object.keys(dowWords).forEach(function(k){
     var idx=dowWords[k];
@@ -650,7 +657,6 @@ function parseCustomRepeat(raw, baseDate){
     };
   }
 
-  // 3. Каждые N недель
   if(/недел/i.test(q)){
     var wStep=extractCount(q)||1;
     if(wStep<1)wStep=1;
@@ -661,7 +667,6 @@ function parseCustomRepeat(raw, baseDate){
     };
   }
 
-  // 4. Каждые N месяцев
   if(/месяц/i.test(q)){
     var mStep=extractCount(q)||1;
     if(mStep<1)mStep=1;
@@ -672,7 +677,6 @@ function parseCustomRepeat(raw, baseDate){
     };
   }
 
-  // 5. Каждые N лет
   if(/год|лет/i.test(q)){
     var yStep=extractCount(q)||1;
     if(yStep<1)yStep=1;
@@ -683,7 +687,6 @@ function parseCustomRepeat(raw, baseDate){
     };
   }
 
-  // 6. Каждые N дней / раз в N дней
   var dStep=extractCount(q);
   if(dStep&&dStep>0){
     return {
@@ -942,7 +945,7 @@ function importHolidays(yr){
 function buildHolidayShareText(p,k){
   var entry=HOLIDAY_SHARE[p.t];
   if(entry){
-    return '🎉 '+p.t+' ('+fmt(k)+')\n\n'+entry.greet+'\n'+entry.tip+'\n\n'+entry.cta;
+    return '🎉 '+p.t+' ('+fmt(k)+')\n\n'+entry.greet+'\n'+entry.tip;
   }
   var isSerious=/побед|рождеств|памяти|единств|конституц|россии|флага|матери|отца|семьи|мира|здоровь|детей|учител|защит/i.test(p.t);
   var greet=isSerious
@@ -951,15 +954,15 @@ function buildHolidayShareText(p,k){
   var tip=isSerious
     ?'Совет: уделите внимание тем, кто рядом, и не откладывайте важное.'
     :'Совет: выберите одно небольшое дело в удовольствие и не перегружайте день.';
-  return '🎉 '+p.t+' ('+fmt(k)+')\n\n'+greet+'\n'+tip+'\n\nСкачайте «Умный Календарь» — там удобно вести планы, задачи и важные даты.';
+  return '🎉 '+p.t+' ('+fmt(k)+')\n\n'+greet+'\n'+tip;
 }
 function shareHoliday(p,k){
   var payloadText=buildHolidayShareText(p,k);
   if(navigator.share){
-    navigator.share({title:p.t+' — Умный Календарь',text:payloadText}).catch(function(){});
+    navigator.share({title:p.t+' — Календарь',text:payloadText}).catch(function(){});
   } else if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(payloadText).then(function(){
-      toast('Текст скопирован — отправьте другу');
+      toast('Поздравление и совет скопированы');
     }).catch(function(){
       sh={shareHolidayItem:{p:p,k:k,text:payloadText}};drawSh();
     });
@@ -1045,7 +1048,7 @@ function drawCats(){var h=$('cr');h.textContent='';
   else h.append(colRow(colr,function(c){colr=c;try{localStorage.setItem('calendar.col.v1',c);}catch(e){}drawCats();}));}
 function ago(k){var n=Math.round((fk(key(new Date()))-fk(k))/864e5);return n===1?'вчера':n+' '+plural(n,'день','дня','дней')+' назад';}
 
-/* Элемент задачи со свайпами (3) + счётчиком подзадач (6) */
+/* Элемент задачи со свайпами + счётчиком подзадач */
 function item(p,k){
   var wrap=el('div','swipe-wrap');
   var bg=el('div','swipe-bg');
@@ -1143,11 +1146,11 @@ function item(p,k){
 
 function dd(k){return Math.round((fk(k)-fk(key(new Date())))/864e5);}
 
-/* Почасовая сетка с 1:00 до 23:00 (5) */
+/* Почасовая сетка с 1:00 до 23:00 */
 function drawHours(list,k){
   var box=$('hrBox');box.textContent='';
-  var allDay=list.filter(function(p){return !p.time;});
-  var timed=list.filter(function(p){return !!p.time;});
+  var allDay=srt(list.filter(function(p){return !p.time;}));
+  var timed=srt(list.filter(function(p){return !!p.time;}));
 
   var alBox=el('div','h-allday');
   alBox.append(el('div','h-allday-t','Весь день / Без времени ('+allDay.length+')'));
@@ -1221,7 +1224,7 @@ function drawDay(){
   if(up.length){bx.append(el('div','lab','Скоро срок'));up.slice(0,4).forEach(function(x){var r=el('button','dlx'),f=el('span','fl','⚑'),n=dd(x.k);f.style.color=tcol(x.p);r.append(f,el('span','dt',x.p.t),el('small','',fmt(x.k)+' · '+(n<=0?'сегодня':n===1?'завтра':'через '+n+' дн.')));r.onclick=function(){sh={id:x.p.id,tab:'d'};drawSh();};bx.append(r);});}
 }
 
-/* Поиск по всем дням (7) */
+/* Поиск по всем дням */
 function drawSearch(){
   var q=searchQ.trim().toLowerCase();
   var box=$('sres');
@@ -1307,11 +1310,11 @@ function showSheet(){shOn=true;var x=$('shx');x.style.maxHeight=Math.min(window.
 function hideSheet(){shOn=false;$('bk').classList.remove('on');$('shx').classList.remove('on');setTimeout(function(){if(!shOn){$('shr').textContent='';$('shb').textContent='';}},420);}
 function closeSh(){sh=null;drawSh();}
 
-/* Шторка копирования дня или выбранного набора дел (4) */
+/* Шторка копирования дня или выбранного набора дел */
 function drawCopyDaySh(){
   if(!shOn)showSheet();
   var r=$('shr'),s=$('shb');r.textContent='';s.textContent='';
-  var k=key(sel),dayTasks=plans[k]||[];
+  var k=key(sel),dayTasks=srt(plans[k]||[]);
   var h=el('div','sh-h'),t=el('h2','','Копирование'),x=el('button','ic','×');
   t.style.cssText='flex:1;margin:0';x.setAttribute('aria-label','Закрыть');x.onclick=closeSh;
   h.append(t,x);r.append(h);
@@ -1375,7 +1378,7 @@ function drawShareHolidaySh(){
   var h=el('div','sh-h'),t=el('h2','','Поделиться праздником'),x=el('button','ic','×');
   t.style.cssText='flex:1;margin:0';x.setAttribute('aria-label','Закрыть');x.onclick=closeSh;
   h.append(t,x);r.append(h);
-  s.append(el('div','sub2','Отправьте этот текст другу — он сможет добавить праздник в свой календарь.'));
+  s.append(el('div','sub2','Готовое поздравление и совет — скопируйте или отправьте в мессенджер.'));
   var box=el('div','share-box',info.text);
   s.append(box);
   var cpBtn=el('button','big','Скопировать текст');
@@ -1404,7 +1407,6 @@ function drawSh(){
     s.append(el('div','lab','Описание'));
     var ta=el('textarea','in');ta.rows=3;ta.placeholder='Заметки к делу';ta.value=p.d||'';ta.oninput=function(){p.d=ta.value;save();soft();};s.append(ta);
 
-    // Подзадачи / чек-лист (6)
     if(!Array.isArray(p.subs))p.subs=[];
     s.append(el('div','lab','Чек-лист / подзадачи ('+p.subs.filter(function(z){return z.done;}).length+'/'+p.subs.length+')'));
     var clBox=el('div','chk-list');
@@ -1444,11 +1446,10 @@ function drawSh(){
     s.append(el('div','sum','Со сроком дело отмечено флажком и заранее появляется в блоке «Скоро срок».'));
 
     if(p.holiday||p.c==='holidays'){
-      var shDet=el('button','big sec','Поделиться праздником с другом');
+      var shDet=el('button','big sec','Поделиться праздником');
       shDet.onclick=function(){shareHoliday(p,k);};
       s.append(shDet);
     }
-    // Удаление одного дела из серии (8) или всего дела
     if(p.s){
       var dlOne=el('button','big red','Удалить только это дело из серии');
       dlOne.onclick=function(){rm(k,p);sh=null;save();draw();drawSh();toast('Удалена одна задача из серии');};
@@ -1651,19 +1652,16 @@ function il8(){
   w.append(s);return w;
 }
 function helpSteps(c){
-  c.append(el('div','sub2','Краткий гид по всем возможностям приложения — от быстрого ввода до синхронизации.'));
+  c.append(el('div','sub2','Пошаговое знакомство с приложением — от быстрого создания дел до удобных настроек.'));
   [
-    ['Праздники и обмен ими с друзьями','В календаре собраны государственные, семейные и тематические праздники в категории «Праздники». Нажмите «Поделиться» на карточке праздника, чтобы отправить другу поздравление с советом и приглашением в «Умный Календарь». Свой праздник всегда можно добавить как обычное событие.',function(){return il1(true);}],
-    ['Быстрый поиск по всем дням','Строка поиска в самом верху ищет дела по названию, заметкам и пунктам чек-листа сразу по всем прошедшим и будущим датам. Нажмите на найденную запись — календарь сам откроет нужный день.',ilSearch],
-    ['Умное добавление дела','Пишите обычными фразами: «завтра в 18:00 позвонить маме», «в пятницу 14:30 врач» или «через 3 дня оплатить интернет». Приложение само определит дату и время, а ниже можно выбрать категорию, добавить описание и включить «⚑ Срок».',ilSmartAdd],
-    ['Список или сетка по часам','В карточке дня можно переключать режим отображения: компактный список («Весь день / Список») или расписание «По часам (1:00–23:00)». Нажмите на любой свободный час в сетке, чтобы сразу назначить дело на это время.',ilDayModes],
-    ['Выполнение и быстрые свайпы','Нажмите на цветной кружок слева, чтобы отметить дело выполненным. Свайп вправо по карточке переносит дело на следующий день, свайп влево — удаляет (внизу появится кнопка «Отменить»).',ilSwipe],
-    ['Детали и чек-лист внутри дела','Нажмите на название дела, чтобы изменить текст, время, категорию, заметки или составить пошаговый чек-лист подзадач. Счётчик выполненных пунктов отображается прямо на карточке дела.',ilChecklist],
-    ['Копирование дня или набора дел','Нажмите кнопку «Копировать» справа от заголовка дня. Отметьте галочками нужные дела (или весь день) и скопируйте их в конкретную дату либо выделите сразу несколько дней прямо в сетке календаря.',ilCopyMulti],
-    ['Умные повторы и сроки (дедлайны)','Во вкладке «Повтор» есть базовые варианты в один клик (каждый день, по будням, по выходным, каждую неделю, каждый месяц, каждый год) и строка свободного ввода — напишите интервал словами, и календарь сам расшифрует его. В деталях можно удалить одну задачу из серии, а при включении «⚑ Срок» дело заранее появится в «Скоро срок».',ilRepeatSmart],
-    ['Вкладка «Задачи» и просрочки','Переключитесь вверху на «Задачи», чтобы увидеть все ближайшие дела единой лентой по дням, отследить дедлайны во вкладке «Сроки» и одним нажатием перенести «Просроченные» дела на сегодня.',ilAgenda],
-    ['Свои категории и оформление','В разделе «Настройки → Категории» и «Внешний вид» можно редактировать названия, цвета и значки категорий, добавлять новые из готовых шаблонов, включить режим «Только цвет», а также выбрать светлую, тёмную или автоматическую тему.',il7],
-    ['Облачная синхронизация','Без входа в аккаунт все записи надёжно хранятся локально в вашем браузере. Войдите по почте в разделе «Настройки → Аккаунт», чтобы дела автоматически синхронизировались между телефоном и компьютером.',il8]
+    ['Шаг 1. Выберите день и добавьте дело словами','Нажмите на нужную дату в календаре и напишите задачу обычной фразой — например, «завтра в 18:00 позвонить маме» или «через 3 дня врач». Приложение само распознает дату и время, а ниже можно выбрать категорию, указать точное время, добавить описание или включить «⚑ Срок».',ilSmartAdd],
+    ['Шаг 2. Отмечайте прогресс свайпами и чек-листами','Нажмите на кружок слева, чтобы закрыть дело. Свайп вправо переносит задачу на завтра, свайп влево — удаляет (при случайном действии нажмите «Отменить» внизу). Внутри карточки дела можно вести чек-лист подзадач — счётчик виден прямо в списке.',ilSwipe],
+    ['Шаг 3. Переключайте вид дня и расписание по часам','В карточке дня доступен компактный список или сетка «По часам (1:00–23:00)». Нажмите на любой час в расписании, чтобы сразу подготовить добавление дела на выбранное время.',ilDayModes],
+    ['Шаг 4. Настраивайте повторы и дедлайны','Во вкладке «Повтор» доступны готовые интервалы в один клик и ввод словами (например, «раз в 2 недели по ср и пт»). А опция «⚑ Срок» заранее подсвечивает важные дедлайны в блоке «Скоро срок» и во вкладке «Задачи → Сроки».',ilRepeatSmart],
+    ['Шаг 5. Ищите по всем дням и копируйте планы','Строка поиска вверху находит дела по названию, заметкам и подзадачам за любые прошлые и будущие даты. Кнопка «Копировать» у заголовка дня помогает перенести выбранные дела в другую дату или сразу на несколько дней.',ilSearch],
+    ['Шаг 6. Следите за лентой дел и просрочками','Переключатель «Задачи» собирает будущие дела по дням, показывает дедлайны и помогает в одно касание перенести «Просроченные» дела на сегодня.',ilAgenda],
+    ['Шаг 7. Праздники и обмен поздравлениями','Подгруженные календарём праздники всегда закреплены внизу списка дня, чтобы не перекрывать ваши задачи (а свои праздники в категории «Праздники» идут в общем списке). Нажмите «Поделиться» на празднике, чтобы поделиться им с поздравлением и советом.',function(){return il1(true);}],
+    ['Шаг 8. Подстройте категории, оформление и облако','В «Настройках» можно менять тему и акцентный цвет, создавать свои категории и настраивать вид ячеек месяца. Всё работает сразу без регистрации, а вход по почте в разделе «Аккаунт» подключает синхронизацию между устройствами.',il7]
   ].forEach(function(a,i){var r=el('div','hs'),h=el('div','hh');h.append(el('span','hn',i+1),el('b','',a[0]));r.append(h,el('p','',a[1]),a[2]());c.append(r);});
 }
 function calOpts(c){
@@ -1840,7 +1838,7 @@ function drawSet(){
   var c=el('section','card');
   if(!sp){
     c.append(el('h2','','Настройки'),el('div','sub2','Подстройте календарь под себя.'));
-    [['look','Внешний вид','Тема и цвет интерфейса',12],['cal','Календарь','Как показываются дела и праздники',14],['cat','Категории','Категории или только цвет',17],['help','Как пользоваться','Короткий гид с картинками',16]].forEach(function(a){
+    [['look','Внешний вид','Тема и цвет интерфейса',12],['cal','Календарь','Как показываются дела и праздники',14],['cat','Категории','Категории или только цвет',17],['help','Как пользоваться','Пошаговый гид по функциям',16]].forEach(function(a){
       var r=el('button','hub'),i=el('span','cb'),t=el('div');i.append(svg(a[3],'currentColor',18));t.append(el('b','',a[1]),el('small','',a[2]));
       r.append(i,t,el('small','','›'));r.onclick=function(){sp=a[0];drawSet();window.scrollTo(0,0);};c.append(r);});
     v.append(accCard,c);return;
