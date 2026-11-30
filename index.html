@@ -289,6 +289,19 @@ li.pop .tt{animation:fd .35s ease}
 li,.ar,.dlx{transition:background-color .15s ease,transform .2s ease}
 li:active{transform:scale(.99)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.share-btn{height:28px;padding:0 10px;border-radius:9px;background:var(--soft);color:var(--ink);font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px;flex:none}
+.share-btn:hover{background:color-mix(in srgb,var(--acc) 18%,var(--soft))}
+.h-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#B7791F;background:color-mix(in srgb,#B7791F 16%,var(--card));padding:1px 7px;border-radius:6px}
+.share-box{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px;font-size:13px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
+.imp-box{display:grid;gap:8px;margin-top:8px}
+
+
+.rp-box{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;display:grid;gap:8px}
+.rp-box .in{background:var(--card);height:42px}
+.rp-parsed{font-size:12px;font-weight:600;color:var(--acc)}
+.rp-err{font-size:12px;color:#E5484D}
+
 </style>
 </head>
 <body>
@@ -371,7 +384,7 @@ li:active{transform:scale(.99)}
 <script>
 (function(){
 var K1='calendar.plans.v1',K2='calendar.cats.v1',K3='calendar.set.v1',K4='calendar.cat.v1';
-var DC=[{id:'imp',n:'Важное',c:'#FF5A5F',i:0},{id:'work',n:'Работа',c:'#2E90FA',i:1},{id:'home',n:'Дом',c:'#2FB67C',i:2},{id:'study',n:'Учёба',c:'#E255A1',i:3},{id:'pers',n:'Личное',c:'#F2C200',i:4}];
+var DC=[{id:'imp',n:'Важное',c:'#FF5A5F',i:0},{id:'work',n:'Работа',c:'#2E90FA',i:1},{id:'home',n:'Дом',c:'#2FB67C',i:2},{id:'study',n:'Учёба',c:'#E255A1',i:3},{id:'pers',n:'Личное',c:'#F2C200',i:4},{id:'holidays',n:'Праздники',c:'#B7791F',i:13}];
 var PRE=[{n:'Спорт',c:'#FF9F1C',i:5},{n:'Здоровье',c:'#19B5A5',i:6},{n:'Финансы',c:'#7B61FF',i:7},{n:'Семья',c:'#FF7A59',i:8},{n:'Встречи',c:'#A855F7',i:9},{n:'Поездки',c:'#22B8E8',i:10},{n:'Покупки',c:'#8BC34A',i:11},{n:'Творчество',c:'#D946EF',i:12},{n:'Праздники',c:'#B7791F',i:13}];
 var PAL=['#FF5A5F','#FF9F1C','#F2C200','#8BC34A','#2FB67C','#19B5A5','#22B8E8','#2E90FA','#7B61FF','#A855F7','#E255A1','#8B93A9'];
 var IC=['<path d="M12 5v9M12 18v.5"/>','<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8V6h6v2"/>','<path d="M4 11l8-6 8 6v8H4z"/>','<path d="M4 6c3-1 5-1 8 1 3-2 5-2 8-1v12c-3-1-5-1-8 1-3-2-5-2-8-1z"/><path d="M12 7v12"/>','<path d="M12 4l2.3 5 5.4.6-4 3.7 1.1 5.3L12 16l-4.8 2.6 1.1-5.3-4-3.7 5.4-.6z"/>','<circle cx="14.5" cy="4.5" r="1.7"/><path d="M13 8l-1.5 6M13 8.5l3.5 2 2-1M13 8.5l-3.5 1-1.5 3M11.5 14l3.5 2.5-.5 4M11.5 14l-3 2-3 .5"/>','<path d="M12 19l-6.5-6.5a4.2 4.2 0 016-6L12 7l.5-.5a4.2 4.2 0 016 6z"/>','<rect x="4" y="7" width="16" height="11" rx="2"/><path d="M4 11h16M15 15h2"/>','<circle cx="9" cy="9" r="3"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M16 6.5a3 3 0 010 5.5M17 14c2.5.5 4 2.5 4 5"/>','<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>','<path d="M21 4L3 11l7 3 3 7z"/>','<path d="M4 5h2l2 10h9l2-7H7"/><circle cx="10" cy="19" r="1"/><circle cx="17" cy="19" r="1"/>','<path d="M12 4a8 8 0 100 16c1.5 0 2-1 1.5-2s0-2 1.5-2h2a3 3 0 003-3c0-5-3.5-9-8-9z"/><circle cx="8" cy="11" r=".8"/><circle cx="12" cy="8" r=".8"/><circle cx="16" cy="11" r=".8"/>','<rect x="4" y="10" width="16" height="9" rx="1"/><path d="M12 10v9M3 7h18v3H3zM12 7c-2-3-5-2-4 0M12 7c2-3 5-2 4 0"/>','<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>','<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>','<circle cx="12" cy="12" r="8"/><path d="M9.7 9.5a2.4 2.4 0 014.6.8c0 1.6-2.3 1.9-2.3 3.4M12 16.5v.5"/>','<path d="M4 12V5h7l9 9-7 7z"/><circle cx="8" cy="9" r="1"/>','<path d="M5 12l4.5 4.5L19 7"/>'];
@@ -561,7 +574,8 @@ function updateNlpPreview(){
   }
 }
 
-/* Умные повторы (8) */
+/* Умные повторы: базовые режимы + парсер свободного текста */
+var rpCustomText='';
 function nthWeekdayOfMonth(year, month, weekday, nth){
   if(nth===-1){
     var last=new Date(year,month+1,0);
@@ -575,73 +589,315 @@ function nthWeekdayOfMonth(year, month, weekday, nth){
   return cand;
 }
 
+function parseCustomRepeat(raw, baseDate){
+  var q=(raw||'').trim().toLowerCase();
+  if(!q)return null;
+  var s=new Date(baseDate.getFullYear(),baseDate.getMonth(),baseDate.getDate());
+  var numWords={'один':1,'одна':1,'одно':1,'раз':1,'два':2,'две':2,'три':3,'четыре':4,'пять':5,'шесть':6,'семь':7,'восемь':8,'девять':9,'десять':10,'первый':1,'первую':1,'второй':2,'вторую':2,'третий':3,'третью':3,'четвёртый':4,'четвертый':4,'четвёртую':4,'четвертую':4,'последний':-1,'последнюю':-1};
+  var dowWords={'воскресенье':0,'воскресеньям':0,'вс':0,'понедельник':1,'понедельникам':1,'пн':1,'вторник':2,'вторникам':2,'вт':2,'среда':3,'среду':3,'средам':3,'ср':3,'четверг':4,'четвергам':4,'чт':4,'пятница':5,'пятницу':5,'пятницам':5,'пт':5,'суббота':6,'субботу':6,'субботам':6,'сб':6};
+  var dowNames=['воскресенье','понедельник','вторник','среду','четверг','пятницу','субботу'];
+  var dowNamesNom=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+
+  function extractCount(str){
+    var m=str.match(/(\d{1,3})/);
+    if(m)return +m[1];
+    var keys=Object.keys(numWords).sort(function(a,b){return b.length-a.length;});
+    for(var i=0;i<keys.length;i++){
+      if(new RegExp('(?:^|\\s|в\\s+|кажд(?:ый|ая|ое|ые)\\s+)'+keys[i]+'(?=\\s|$)','i').test(str)){
+        return numWords[keys[i]];
+      }
+    }
+    return null;
+  }
+
+  function extractDow(str){
+    var keys=Object.keys(dowWords).sort(function(a,b){return b.length-a.length;});
+    for(var i=0;i<keys.length;i++){
+      if(new RegExp('(?:^|\\s|в\\s+|по\\s+|кажд(?:ый|ая|ую|ым)\\s+(?:второй|вторую|третий|третью|четвёртый|четвертый|четвёртую|четвертую|последний|последнюю)?\\s*)'+keys[i]+'(?=\\s|$)','i').test(str)){
+        return dowWords[keys[i]];
+      }
+    }
+    return null;
+  }
+
+  // 1. N-й день недели месяца (например: "каждый второй вторник", "в последнюю пятницу месяца")
+  var nth=extractCount(q);
+  var dow=extractDow(q);
+  if((nth!==null&&dow!==null&&/месяц/i.test(q))||(nth!==null&&dow!==null&&!/(недел|дн|день)/i.test(q))){
+    var nthLabel=nth===-1?'в последнюю':nth===2?'каждый второй':nth===1?'каждый первый':'каждый '+nth+'-й';
+    return {
+      kind:'nth_month',
+      nth:nth,
+      dow:dow,
+      label:nthLabel+' '+dowNamesNom[dow]+' месяца'
+    };
+  }
+
+  // 2. Конкретные дни недели (например: "по пн, ср и пт", "каждый понедельник и четверг")
+  var foundDows=[];
+  Object.keys(dowWords).forEach(function(k){
+    var idx=dowWords[k];
+    if(new RegExp('(?:^|[\\s,;]+)(?:в\\s+|по\\s+|кажд(?:ую|ый|ое)\\s+)?'+k+'(?=$|[\\s,;]+)','i').test(q)){
+      if(foundDows.indexOf(idx)<0)foundDows.push(idx);
+    }
+  });
+  if(foundDows.length&&!/месяц|год|недел/i.test(q)){
+    foundDows.sort(function(a,b){return a-b;});
+    return {
+      kind:'weekdays',
+      dows:foundDows,
+      label:'По дням недели: '+foundDows.map(function(d){return dowNamesNom[d];}).join(', ')
+    };
+  }
+
+  // 3. Каждые N недель
+  if(/недел/i.test(q)){
+    var wStep=extractCount(q)||1;
+    if(wStep<1)wStep=1;
+    return {
+      kind:'every_weeks',
+      step:wStep,
+      label:wStep===1?'Каждую неделю':'Каждые '+wStep+' '+plural(wStep,'неделю','недели','недель')
+    };
+  }
+
+  // 4. Каждые N месяцев
+  if(/месяц/i.test(q)){
+    var mStep=extractCount(q)||1;
+    if(mStep<1)mStep=1;
+    return {
+      kind:'every_months',
+      step:mStep,
+      label:mStep===1?'Каждый месяц':'Каждые '+mStep+' '+plural(mStep,'месяц','месяца','месяцев')
+    };
+  }
+
+  // 5. Каждые N лет
+  if(/год|лет/i.test(q)){
+    var yStep=extractCount(q)||1;
+    if(yStep<1)yStep=1;
+    return {
+      kind:'every_years',
+      step:yStep,
+      label:yStep===1?'Каждый год':'Каждые '+yStep+' '+plural(yStep,'год','года','лет')
+    };
+  }
+
+  // 6. Каждые N дней / раз в N дней
+  var dStep=extractCount(q);
+  if(dStep&&dStep>0){
+    return {
+      kind:'every_days',
+      step:dStep,
+      label:dStep===1?'Каждый день':'Каждые '+dStep+' '+plural(dStep,'день','дня','дней')
+    };
+  }
+
+  return null;
+}
+
 function reps(k){
   var s=fk(k),c=s,out=[],i,d;
-  if(rp.pat==='every3'){
-    for(i=1;i<=rp.n;i++)out.push(key(ad(s,3*i)));
-    return out;
-  }
-  if(rp.pat==='yr'){
-    for(i=1;i<=rp.n;i++){
-      var lastY=new Date(s.getFullYear()+i,s.getMonth()+1,0).getDate();
-      out.push(key(new Date(s.getFullYear()+i,s.getMonth(),Math.min(s.getDate(),lastY))));
+  if(rp.pat==='custom'){
+    var parsed=parseCustomRepeat(rpCustomText,s);
+    if(!parsed)return [];
+    if(parsed.kind==='every_days'){
+      for(i=1;i<=rp.n;i++)out.push(key(ad(s,parsed.step*i)));
+      return out;
     }
-    return out;
-  }
-  if(rp.pat==='2tue'){
-    var mOff=0,found=0,guard=0;
-    while(found<rp.n&&guard<240){
-      guard++;mOff++;
-      var y=s.getFullYear(),m=s.getMonth()+mOff;
-      var cand=nthWeekdayOfMonth(y,m,2,2);
-      if(cand&&cand>s){out.push(key(cand));found++;}
+    if(parsed.kind==='every_weeks'){
+      for(i=1;i<=rp.n;i++)out.push(key(ad(s,7*parsed.step*i)));
+      return out;
     }
-    return out;
-  }
-  if(rp.pat==='lastfri'){
-    var mOff2=0,found2=0,guard2=0;
-    while(found2<rp.n&&guard2<240){
-      guard2++;mOff2++;
-      var cand2=nthWeekdayOfMonth(s.getFullYear(),s.getMonth()+mOff2,5,-1);
-      if(cand2&&cand2>s){out.push(key(cand2));found2++;}
+    if(parsed.kind==='every_months'){
+      for(i=1;i<=rp.n;i++){
+        var lastM=new Date(s.getFullYear(),s.getMonth()+parsed.step*i+1,0).getDate();
+        out.push(key(new Date(s.getFullYear(),s.getMonth()+parsed.step*i,Math.min(s.getDate(),lastM))));
+      }
+      return out;
     }
-    return out;
+    if(parsed.kind==='every_years'){
+      for(i=1;i<=rp.n;i++){
+        var lastY=new Date(s.getFullYear()+parsed.step*i,s.getMonth()+1,0).getDate();
+        out.push(key(new Date(s.getFullYear()+parsed.step*i,s.getMonth(),Math.min(s.getDate(),lastY))));
+      }
+      return out;
+    }
+    if(parsed.kind==='nth_month'){
+      var mOff=0,found=0,guard=0;
+      while(found<rp.n&&guard<360){
+        guard++;mOff++;
+        var cand=nthWeekdayOfMonth(s.getFullYear(),s.getMonth()+mOff,parsed.dow,parsed.nth);
+        if(cand&&cand>s){out.push(key(cand));found++;}
+      }
+      return out;
+    }
+    if(parsed.kind==='weekdays'){
+      var cur=ad(s,1),foundW=0,guardW=0;
+      while(foundW<rp.n&&guardW<730){
+        guardW++;
+        if(parsed.dows.indexOf(cur.getDay())>=0){
+          out.push(key(cur));foundW++;
+        }
+        cur=ad(cur,1);
+      }
+      return out;
+    }
   }
   for(i=1;i<=rp.n;i++){
     if(rp.pat==='day')d=ad(s,i);
     else if(rp.pat==='wd'){do{c=ad(c,1);}while(c.getDay()%6===0);d=c;}
+    else if(rp.pat==='we'){do{c=ad(c,1);}while(c.getDay()%6!==0);d=c;}
     else if(rp.pat==='wk')d=ad(s,7*i);
-    else{var last=new Date(s.getFullYear(),s.getMonth()+i+1,0).getDate();d=new Date(s.getFullYear(),s.getMonth()+i,Math.min(s.getDate(),last));}
+    else if(rp.pat==='mo'){var last=new Date(s.getFullYear(),s.getMonth()+i+1,0).getDate();d=new Date(s.getFullYear(),s.getMonth()+i,Math.min(s.getDate(),last));}
+    else {var lastYr=new Date(s.getFullYear()+i,s.getMonth()+1,0).getDate();d=new Date(s.getFullYear()+i,s.getMonth(),Math.min(s.getDate(),lastYr));}
     out.push(key(d));
   }
   return out;
 }
 
-/* Государственные праздники РФ (9) */
+function ensureHolidayCat(){
+  if(!cats.some(function(x){return x.id==='holidays';})){
+    cats.push({id:'holidays',n:'Праздники',c:'#B7791F',i:13});
+    try{localStorage.setItem(K2,JSON.stringify(cats));}catch(e){}
+  }
+}
+function nthWeekday(yr,mo,dow,nth){
+  if(nth===-1){
+    var last=new Date(yr,mo+1,0);
+    var diff=(last.getDay()-dow+7)%7;
+    return new Date(yr,mo,last.getDate()-diff);
+  }
+  var first=new Date(yr,mo,1);
+  var add=(dow-first.getDay()+7)%7+(nth-1)*7;
+  return new Date(yr,mo,1+add);
+}
 function getHolidaysForYear(yr){
   var fixed=[
-    ['01-01','Новый год'],['01-02','Новогодние каникулы'],['01-03','Новогодние каникулы'],
-    ['01-04','Новогодние каникулы'],['01-05','Новогодние каникулы'],['01-06','Новогодние каникулы'],
-    ['01-07','Рождество Христово'],['01-08','Новогодние каникулы'],
-    ['02-23','День защитника Отечества'],['03-08','Международный женский день'],
-    ['05-01','Праздник Весны и Труда'],['05-09','День Победы'],
-    ['06-12','День России'],['11-04','День народного единства']
+    ['01-01','Новый год','Государственный праздник'],
+    ['01-07','Рождество Христово','Праздник'],
+    ['01-11','Международный день «Спасибо»','Тёплый праздник'],
+    ['01-17','День детских изобретений','Необычный праздник'],
+    ['01-25','Татьянин день и День студента','Праздник'],
+    ['02-02','День сурка','Забавный праздник'],
+    ['02-09','Международный день стоматолога','Профессиональный праздник'],
+    ['02-14','День всех влюблённых','Праздник'],
+    ['02-17','День спонтанного проявления доброты','Добрый праздник'],
+    ['02-23','День защитника Отечества','Государственный праздник'],
+    ['03-01','Всемирный день комплиментов','Добрый праздник'],
+    ['03-08','Международный женский день','Государственный праздник'],
+    ['03-14','День числа Пи','Научный и забавный день'],
+    ['03-20','Международный день счастья','Праздник'],
+    ['03-21','Всемирный день поэзии','Культурный праздник'],
+    ['03-27','Всемирный день театра','Культурный праздник'],
+    ['04-01','День смеха','Весёлый праздник'],
+    ['04-07','Всемирный день здоровья','Праздник'],
+    ['04-12','День космонавтики','Памятный день'],
+    ['04-22','Всемирный день Земли','Экологический день'],
+    ['04-29','Международный день танца','Творческий праздник'],
+    ['05-01','Праздник Весны и Труда','Государственный праздник'],
+    ['05-09','День Победы','Государственный праздник'],
+    ['05-15','Международный день семей','Семейный праздник'],
+    ['05-21','День чая','Уютный праздник'],
+    ['05-25','День полотенца','Культовый праздник'],
+    ['06-01','День защиты детей','Праздник'],
+    ['06-06','Пушкинский день России','Культурный праздник'],
+    ['06-09','Международный день друзей','Дружеский праздник'],
+    ['06-12','День России','Государственный праздник'],
+    ['06-21','Международный день йоги и солнцестояния','Праздник'],
+    ['06-30','День социальных сетей','Современный праздник'],
+    ['07-06','Всемирный день поцелуя','Необычный праздник'],
+    ['07-08','День семьи, любви и верности','Праздник'],
+    ['07-11','Всемирный день шоколада','Вкусный праздник'],
+    ['07-20','Международный день шахмат','Интеллектуальный день'],
+    ['07-30','Международный день дружбы','Дружеский праздник'],
+    ['08-08','Всемирный день кошек','Уютный праздник'],
+    ['08-09','Международный день книголюбов','Книжный день'],
+    ['08-13','День левшей','Необычный праздник'],
+    ['08-19','Всемирный день фотографии','Творческий праздник'],
+    ['08-22','День Государственного флага РФ','Государственный праздник'],
+    ['09-01','День знаний','Праздник'],
+    ['09-09','Международный день красоты','Праздник'],
+    ['09-13','День программиста','Профессиональный праздник'],
+    ['09-21','Международный день мира','Праздник'],
+    ['09-27','Всемирный день туризма','Праздник'],
+    ['10-01','Международный день музыки и кофе','Уютный праздник'],
+    ['10-04','Всемирный день защиты животных','Праздник'],
+    ['10-05','День учителя','Профессиональный праздник'],
+    ['10-16','Всемирный день хлеба','Вкусный праздник'],
+    ['10-24','Международный день ООН','Международный день'],
+    ['10-31','Хэллоуин','Тематический праздник'],
+    ['11-04','День народного единства','Государственный праздник'],
+    ['11-11','Всемирный день шопинга','Праздник'],
+    ['11-13','Всемирный день доброты','Добрый праздник'],
+    ['11-17','Международный день студентов','Праздник'],
+    ['11-20','Всемирный день ребёнка','Праздник'],
+    ['11-26','Всемирный день информации','Праздник'],
+    ['12-04','День заказов подарков и написания писем Деду Морозу','Зимний праздник'],
+    ['12-10','Всемирный день футбола','Спортивный день'],
+    ['12-11','Международный день гор','Природный день'],
+    ['12-21','День зимнего солнцестояния','Природный день'],
+    ['12-28','Международный день кино','Культурный праздник'],
+    ['12-31','Канун Нового года','Праздничный день']
   ];
-  return fixed.map(function(x){return{k:yr+'-'+x[0],t:x[1]};});
+  var list=fixed.map(function(x){return{k:yr+'-'+x[0],t:x[1],d:x[2]};});
+  var movable=[
+    [nthWeekday(yr,4,0,2),'День матери'],
+    [nthWeekday(yr,5,0,3),'День отца'],
+    [nthWeekday(yr,10,0,-1),'День матери в РФ']
+  ];
+  movable.forEach(function(m){
+    if(m[0]&&m[0].getFullYear()===yr){
+      list.push({k:key(m[0]),t:m[1],d:'Семейный праздник'});
+    }
+  });
+  return list;
 }
 function importHolidays(yr){
+  ensureHolidayCat();
   var list=getHolidaysForYear(yr||view.getFullYear());
   var added=0;
   list.forEach(function(h){
     var arr=plans[h.k]||[];
     var exists=arr.some(function(p){return p.t===h.t;});
     if(!exists){
-      put(h.k,{id:nid(),t:h.t,time:'',c:'imp',done:false,holiday:1,d:'Государственный праздник'});
+      put(h.k,{id:nid(),t:h.t,time:'',c:'holidays',done:false,holiday:1,d:h.d||'Праздник'});
       added++;
     }
   });
   save();draw();
   toast(added?'Добавлено праздников: '+added:'Праздники за этот год уже в календаре');
+}
+function buildShareText(p,k){
+  return '🎉 Праздник: '+p.t+'\n📅 Дата: '+fmt(k)+(p.d?'\n📝 '+p.d:'')+'\nДобавьте в календарь: '+encodeURIComponent(p.t)+' | '+k;
+}
+function shareHoliday(p,k){
+  var txt='🎉 '+p.t+' — '+fmt(k)+(p.d?' ('+p.d+')':'');
+  var payloadText=txt+'\nСкопируйте строку или импортируйте в календарь:\n[Праздник: '+p.t+' | '+k+(p.d?' | '+p.d:'')+']';
+  if(navigator.share){
+    navigator.share({title:p.t,text:payloadText}).catch(function(){});
+  } else if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(payloadText).then(function(){
+      toast('Текст праздника скопирован — отправьте другу');
+    }).catch(function(){
+      sh={shareHolidayItem:{p:p,k:k,text:payloadText}};drawSh();
+    });
+  } else {
+    sh={shareHolidayItem:{p:p,k:k,text:payloadText}};drawSh();
+  }
+}
+function parseSharedHolidayText(raw){
+  var s=raw.trim();
+  if(!s)return null;
+  var tagMatch=s.match(/\[Праздник:\s*([^|\]]+)\|\s*(\d{4}-\d{2}-\d{2})(?:\s*\|\s*([^\]]*))?\]/i);
+  if(tagMatch){
+    return {t:tagMatch[1].trim(),k:tagMatch[2].trim(),d:(tagMatch[3]||'Праздник от друга').trim()};
+  }
+  var dateMatch=s.match(/(\d{4}-\d{2}-\d{2})/);
+  var k=dateMatch?dateMatch[1]:key(sel);
+  var title=s.replace(/\[[^\]]*\]/g,'').replace(/🎉/g,'').split('—')[0].split('\n')[0].trim();
+  if(!title)title='Интересный праздник';
+  return {t:title,k:k,d:'Праздник от друга'};
 }
 
 function drawWd(){var w=$('wd');w.textContent='';var n=['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];for(var i=0;i<7;i++)w.append(el('div','',n[(i+st.ws)%7]));}
@@ -756,7 +1012,15 @@ function item(p,k){
   mr.setAttribute('aria-label','Подробности');
   mr.onclick=function(e){e.stopPropagation();openDetails();};
 
-  li.append(cb,t,mr);
+  if(p.holiday||p.c==='holidays'){
+    var shb=el('button','share-btn','Поделиться');
+    shb.type='button';
+    shb.setAttribute('aria-label','Поделиться праздником');
+    shb.onclick=function(e){e.stopPropagation();shareHoliday(p,k);};
+    li.append(cb,t,shb,mr);
+  } else {
+    li.append(cb,t,mr);
+  }
 
   var startX=0,startY=0,dx=0,dragging=false,moved=false;
   li.addEventListener('touchstart',function(e){
@@ -1036,7 +1300,26 @@ function drawCopyDaySh(){
   s.append(b2);
 }
 
+function drawShareHolidaySh(){
+  if(!shOn)showSheet();
+  var r=$('shr'),s=$('shb');r.textContent='';s.textContent='';
+  var info=sh.shareHolidayItem;
+  var h=el('div','sh-h'),t=el('h2','','Поделиться праздником'),x=el('button','ic','×');
+  t.style.cssText='flex:1;margin:0';x.setAttribute('aria-label','Закрыть');x.onclick=closeSh;
+  h.append(t,x);r.append(h);
+  s.append(el('div','sub2','Отправьте этот текст другу — он сможет добавить праздник в свой календарь.'));
+  var box=el('div','share-box',info.text);
+  s.append(box);
+  var cpBtn=el('button','big','Скопировать текст');
+  cpBtn.onclick=function(){
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(info.text).then(function(){toast('Скопировано в буфер обмена');});
+    } else {toast('Выделите текст выше и скопируйте его');}
+  };
+  s.append(cpBtn);
+}
 function drawSh(){
+  if(sh&&sh.shareHolidayItem){drawShareHolidaySh();return;}
   if(sh&&sh.copyDay){drawCopyDaySh();return;}
   if(sh&&sh.view){drawViewSh();return;}
   var L=sh&&loc(sh.id);
@@ -1092,6 +1375,11 @@ function drawSh(){
     var dr=el('button','row');dr.append(el('span','','Дело со сроком'),el('small','',p.dl?'Да':'Нет'));dr.onclick=function(){if(p.dl)delete p.dl;else p.dl=1;save();draw();drawSh();};s.append(dr);
     s.append(el('div','sum','Со сроком дело отмечено флажком и заранее появляется в блоке «Скоро срок».'));
 
+    if(p.holiday||p.c==='holidays'){
+      var shDet=el('button','big sec','Поделиться праздником с другом');
+      shDet.onclick=function(){shareHoliday(p,k);};
+      s.append(shDet);
+    }
     // Удаление одного дела из серии (8) или всего дела
     if(p.s){
       var dlOne=el('button','big red','Удалить только это дело из серии');
@@ -1110,35 +1398,90 @@ function drawSh(){
     var r2=el('label','row');r2.append(el('span','','Другая дата'));var di=el('input','dI');di.type='date';di.onchange=function(){go(di.value);};r2.append(di);s.append(r2);
     if(!mv){var r3=el('button','row');r3.append(el('span','','Выбрать дни в календаре'),el('small','','›'));r3.onclick=function(){ms={mode:'single',p:p,items:[p],k:k,d:{}};sh=null;if(vm==='l'){vm='m';st.vm=vm;ss();$('cm').hidden=false;$('ag').hidden=true;}draw();drawSh();window.scrollTo({top:0,behavior:'smooth'});};s.append(r3);}
   }else{
-    s.append(el('div','lab','Как часто повторять'));
+    s.append(el('div','lab','Базовые варианты (в один клик)'));
     [
       ['day','Каждый день'],
-      ['every3','Каждые 3 дня'],
       ['wd','По будням'],
+      ['we','По выходным'],
       ['wk','Каждую неделю'],
       ['mo','Каждый месяц'],
-      ['2tue','Каждый второй вторник месяца'],
-      ['lastfri','В последнюю пятницу месяца'],
-      ['yr','Раз в год']
+      ['yr','Каждый год']
     ].forEach(function(a){
       var rw=el('button','row'+(rp.pat===a[0]?' sel':''));
       rw.append(el('span','',a[1]),el('small','',rp.pat===a[0]?'✓':''));
       rw.onclick=function(){rp.pat=a[0];drawSh();};
       s.append(rw);
     });
+
+    s.append(el('div','lab','Свой повтор словами'));
+    var rpBox=el('div','rp-box');
+    var rpIn=el('input','in');
+    rpIn.type='text';
+    rpIn.placeholder='Например: каждые 3 дня, раз в 2 недели, по пн и ср…';
+    rpIn.value=rpCustomText;
+    var rpStatus=el('div');
+    var parsedPreview=parseCustomRepeat(rpCustomText,fk(k));
+    if(rpCustomText.trim()){
+      if(parsedPreview){
+        rpStatus.className='rp-parsed';
+        rpStatus.textContent='Распознано: '+parsedPreview.label;
+      } else {
+        rpStatus.className='rp-err';
+        rpStatus.textContent='Уточните интервал, например: «каждые 4 дня» или «раз в 2 недели»';
+      }
+    } else {
+      rpStatus.className='sub2';
+      rpStatus.style.margin='0';
+      rpStatus.textContent='Напишите словами интервал — календарь сам подберёт умный повтор.';
+    }
+    rpIn.oninput=function(){
+      rpCustomText=rpIn.value;
+      if(rpCustomText.trim()){
+        rp.pat='custom';
+      }
+      var pr=parseCustomRepeat(rpCustomText,fk(k));
+      if(!rpCustomText.trim()){
+        rpStatus.className='sub2';
+        rpStatus.textContent='Напишите словами интервал — календарь сам подберёт умный повтор.';
+      } else if(pr){
+        rpStatus.className='rp-parsed';
+        rpStatus.textContent='Распознано: '+pr.label;
+      } else {
+        rpStatus.className='rp-err';
+        rpStatus.textContent='Уточните интервал, например: «каждые 4 дня» или «раз в 2 недели»';
+      }
+      var sumEl=s.querySelector('.rp-dyn-sum');
+      var dsLive=reps(k);
+      if(sumEl){
+        sumEl.textContent=dsLive.length
+          ?'Появится ещё '+dsLive.length+' '+plural(dsLive.length,'дело','дела','дел')+', последнее: '+fmt(dsLive[dsLive.length-1])
+          :'';
+      }
+    };
+    rpIn.onfocus=function(){
+      rp.pat='custom';
+      s.querySelectorAll('.row.sel').forEach(function(elx){elx.classList.remove('sel');elx.querySelector('small').textContent='';});
+    };
+    rpBox.append(rpIn,rpStatus);
+    s.append(rpBox);
+
     s.append(el('div','lab','Сколько раз'));
     var r4=el('div','row'),stp=el('div','st'),mi=el('button','sb','−'),pl=el('button','sb','+');
     mi.onclick=function(){rp.n=Math.max(1,rp.n-1);drawSh();};pl.onclick=function(){rp.n=Math.min(60,rp.n+1);drawSh();};
     stp.append(mi,el('b','',rp.n),pl);r4.append(el('span','','Повторов'),stp);s.append(r4);
     var ds=reps(k);
-    if(ds.length){
-      s.append(el('div','sum','Появится ещё '+ds.length+' '+plural(ds.length,'дело','дела','дел')+', последнее: '+fmt(ds[ds.length-1])));
-    }
+    var sumDiv=el('div','sum rp-dyn-sum',ds.length?'Появится ещё '+ds.length+' '+plural(ds.length,'дело','дела','дел')+', последнее: '+fmt(ds[ds.length-1]):'');
+    s.append(sumDiv);
     var cr=el('button','big','Создать повторы');
     cr.onclick=function(){
+      var listToCreate=reps(k);
+      if(!listToCreate.length){
+        toast(rp.pat==='custom'?'Введите понятный интервал повтора':'Нет дат для повтора');
+        return;
+      }
       var sid=p.s||nid();p.s=sid;
-      ds.forEach(function(y){cp(p,y,sid);});
-      toast('Создано повторов: '+ds.length);sh=null;save();draw();drawSh();
+      listToCreate.forEach(function(y){cp(p,y,sid);});
+      toast('Создано повторов: '+listToCreate.length);sh=null;save();draw();drawSh();
     };
     s.append(cr);
   }
@@ -1212,10 +1555,11 @@ function ilCopyMulti(){
 }
 function ilRepeatSmart(){
   var w=ilw();
-  [['Каждые 3 дня',0],['Каждый второй вторник месяца',1],['В последнюю пятницу месяца',0]].forEach(function(a){
-    var r=el('div','row'+(a[1]?' sel':''));r.style.minHeight='40px';r.append(el('span','',a[0]),el('small','',a[1]?'✓':''));w.append(r);
-  });
-  return w;
+  var box=el('div','rp-box');box.style.margin='0';
+  box.append(el('div','in','раз в 2 недели по ср и пт'),el('div','rp-parsed','Распознано: По дням недели: среда, пятница'));
+  var r1=el('div','row sel');r1.style.minHeight='38px';r1.append(el('span','','По будням'),el('small','','✓'));
+  var r2=el('div','row');r2.style.minHeight='38px';r2.append(el('span','','По выходным'),el('small',''));
+  w.append(r1,r2,box);return w;
 }
 function ilAgenda(){
   var w=ilw();
@@ -1241,14 +1585,14 @@ function il8(){
 function helpSteps(c){
   c.append(el('div','sub2','Краткий гид по всем возможностям приложения — от быстрого ввода до синхронизации.'));
   [
-    ['Навигация, виды и праздники','Нажмите на любую дату, чтобы открыть её план снизу. Листайте месяцы свайпом, нажимайте на название месяца для быстрого перехода к нужному году и переключайте режимы «Месяц», «Неделя» и «Задачи». Кнопка со слайдерами над календарём настраивает вид ячеек (плашки, строки или точки), загружает праздники РФ и возвращает на «Сегодня».',function(){return il1(true);}],
+    ['Праздники и обмен ими с друзьями','В календаре собраны крупные и еженедельные необычные/тёплые праздники в отдельной категории «Праздники». Нажмите «Поделиться» на карточке праздника, чтобы отправить его другу, а в «Настройках → Календарь» можно вставить праздник от друга.',function(){return il1(true);}],
     ['Быстрый поиск по всем дням','Строка поиска в самом верху ищет дела по названию, заметкам и пунктам чек-листа сразу по всем прошедшим и будущим датам. Нажмите на найденную запись — календарь сам откроет нужный день.',ilSearch],
     ['Умное добавление дела','Пишите обычными фразами: «завтра в 18:00 позвонить маме», «в пятницу 14:30 врач» или «через 3 дня оплатить интернет». Приложение само определит дату и время, а ниже можно выбрать категорию, добавить описание и включить «⚑ Срок».',ilSmartAdd],
     ['Список или сетка по часам','В карточке дня можно переключать режим отображения: компактный список («Весь день / Список») или расписание «По часам (1:00–23:00)». Нажмите на любой свободный час в сетке, чтобы сразу назначить дело на это время.',ilDayModes],
     ['Выполнение и быстрые свайпы','Нажмите на цветной кружок слева, чтобы отметить дело выполненным. Свайп вправо по карточке переносит дело на следующий день, свайп влево — удаляет (внизу появится кнопка «Отменить»).',ilSwipe],
     ['Детали и чек-лист внутри дела','Нажмите на название дела, чтобы изменить текст, время, категорию, заметки или составить пошаговый чек-лист подзадач. Счётчик выполненных пунктов отображается прямо на карточке дела.',ilChecklist],
     ['Копирование дня или набора дел','Нажмите кнопку «Копировать» справа от заголовка дня. Отметьте галочками нужные дела (или весь день) и скопируйте их в конкретную дату либо выделите сразу несколько дней прямо в сетке календаря.',ilCopyMulti],
-    ['Умные повторы и сроки (дедлайны)','Во вкладке «Повтор» доступны гибкие графики: каждый день, каждые 3 дня, по будням, каждый второй вторник или последняя пятница месяца. В деталях можно удалить одну задачу из серии. Если включить «⚑ Срок», дело заранее появится в блоке «Скоро срок».',ilRepeatSmart],
+    ['Умные повторы и сроки (дедлайны)','Во вкладке «Повтор» есть базовые варианты в один клик (каждый день, по будням, по выходным, каждую неделю, каждый месяц, каждый год) и строка свободного ввода — напишите интервал словами, и календарь сам расшифрует его. В деталях можно удалить одну задачу из серии, а при включении «⚑ Срок» дело заранее появится в «Скоро срок».',ilRepeatSmart],
     ['Вкладка «Задачи» и просрочки','Переключитесь вверху на «Задачи», чтобы увидеть все ближайшие дела единой лентой по дням, отследить дедлайны во вкладке «Сроки» и одним нажатием перенести «Просроченные» дела на сегодня.',ilAgenda],
     ['Свои категории и оформление','В разделе «Настройки → Категории» и «Внешний вид» можно редактировать названия, цвета и значки категорий, добавлять новые из готовых шаблонов, включить режим «Только цвет», а также выбрать светлую, тёмную или автоматическую тему.',il7],
     ['Облачная синхронизация','Без входа в аккаунт все записи надёжно хранятся локально в вашем браузере. Войдите по почте в разделе «Настройки → Аккаунт», чтобы дела автоматически синхронизировались между телефоном и компьютером.',il8]
@@ -1449,6 +1793,22 @@ function drawSet(){
     var hbNext=el('button','big sec','Загрузить праздники РФ на '+(view.getFullYear()+1)+' год');
     hbNext.onclick=function(){importHolidays(view.getFullYear()+1);};
     c.append(hbNext);
+
+    c.append(el('div','lab','Добавить праздник от друга'));
+    c.append(el('div','sub2','Вставьте текст праздника, которым поделился другой пользователь, чтобы добавить его в категорию «Праздники».'));
+    var impBox=el('div','imp-box');
+    var impTa=el('textarea','in');impTa.rows=2;impTa.placeholder='Вставьте текст праздника от друга…';
+    var impBtn=el('button','big sec','Добавить праздник в календарь');
+    impBtn.onclick=function(){
+      var parsed=parseSharedHolidayText(impTa.value);
+      if(!parsed){toast('Вставьте текст праздника');return;}
+      ensureHolidayCat();
+      put(parsed.k,{id:nid(),t:parsed.t,time:'',c:'holidays',done:false,holiday:1,d:parsed.d});
+      save();draw();impTa.value='';
+      toast('Праздник «'+parsed.t+'» добавлен на '+fmt(parsed.k));
+    };
+    impBox.append(impTa,impBtn);
+    c.append(impBox);
     calOpts(c);v.append(c);
   }else if(sp==='cat'){
     sph('Категории',c);c.append(el('div','lab','Как помечать дела'),sg('lm',[['cat','Категории'],['color','Только цвет']]));
@@ -1557,7 +1917,7 @@ function endDrag(){if(!dg)return;var d=dg;dg=null;shx.classList.remove('drag');s
 shh.addEventListener('pointerup',endDrag);shh.addEventListener('pointercancel',endDrag);
 $('bk').onclick=closeSh;
 [['c',14,'Календарь'],['s',15,'Настройки']].forEach(function(a){var b=el('button');b.append(svg(a[1],'currentColor',22),el('span','',a[2]));b.onclick=function(){setTab(a[0]);};$('tb').append(b);});
-ap();drawWd();drawCats();$('cm').hidden=vm==='l';$('ag').hidden=vm!=='l';draw();setTab('c');
+ensureHolidayCat();ap();drawWd();drawCats();$('cm').hidden=vm==='l';$('ag').hidden=vm!=='l';draw();setTab('c');
 document.addEventListener('visibilitychange',function(){if(document.hidden&&saveT)pushNow();});
 window.addEventListener('pagehide',function(){if(saveT)pushNow();});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startAuth);else startAuth();
