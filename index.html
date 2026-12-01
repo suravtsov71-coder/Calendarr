@@ -2,6 +2,10 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-n2fEpVvNzzoLRwrY2rNz5hoodsLq/Fh/h7e6LzWKSEg=' 'sha256-O1pO3IyWh0xd2ZRq7OBFWTMLrtiq/DWBUvYvMUYb3TA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebaseapp.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style id="antiframe">html{display:none!important}</style>
+<script>(function(){if(window.top===window.self){var s=document.getElementById('antiframe');if(s)s.remove();}else{try{window.top.location=window.self.location.href;}catch(e){}}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Умный Календарь</title>
 <link rel="manifest" href="manifest.json">
@@ -409,6 +413,29 @@ var FS={s:'9.5px',m:'10.5px',l:'11.5px'};
 function ld(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v;}catch(e){return d;}}
 var plans=ld(K1,{}),cats=ld(K2,null)||JSON.parse(JSON.stringify(DC)),st=Object.assign({},DEF,ld(K3,{}));
 var OM=['imp','work','pers','home','study','pers'];
+function okCol(c){return typeof c==='string'&&/^#[0-9a-fA-F]{3,8}$/.test(c)?c:null;}
+function sanitize(){
+  if(!Array.isArray(cats))cats=[];
+  cats=cats.filter(function(f){return f&&typeof f==='object';});
+  cats.forEach(function(f){f.id=String(f.id==null?'':f.id).slice(0,40);f.n=String(f.n==null?'':f.n).slice(0,60);f.c=okCol(f.c)||'#8B93A9';var n=parseInt(f.i,10);f.i=(n>=0&&n<14)?n:4;});
+  if(!cats.length)cats=JSON.parse(JSON.stringify(DC));
+  if(!plans||typeof plans!=='object'||Array.isArray(plans))plans={};
+  Object.keys(plans).forEach(function(k){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!Array.isArray(plans[k])){delete plans[k];return;}
+    plans[k]=plans[k].filter(function(p){return p&&typeof p==='object';});
+    plans[k].forEach(function(p){
+      if(p.cl!==undefined&&!okCol(p.cl))delete p.cl;
+      if(typeof p.t!=='string')p.t=String(p.t==null?'':p.t);
+      if(p.d!==undefined&&typeof p.d!=='string')p.d=String(p.d);
+      if(p.time!==undefined&&!/^\d{2}:\d{2}$/.test(p.time))p.time='';
+      if(typeof p.c!=='number'&&typeof p.c!=='string')p.c='';
+    });
+    if(!plans[k].length)delete plans[k];
+  });
+  if(['auto','light','dark'].indexOf(st.theme)<0)st.theme='auto';
+  if(st.acc&&!okCol(st.acc))st.acc='';
+}
+sanitize();
 Object.keys(plans).forEach(function(k){plans[k].forEach(function(p){if(typeof p.c==='number')p.c=OM[p.c]||'imp';});});
 var cat='work';try{cat=localStorage.getItem(K4)||'work';}catch(e){}
 if(!cats.some(function(x){return x.id===cat;}))cat=cats[0].id;
@@ -426,14 +453,37 @@ function sv2(){if(uid){queueCloud();return;}try{localStorage.setItem(K2,JSON.str
 function ss(){try{localStorage.setItem(K3,JSON.stringify(st));}catch(e){}}
 var $=function(i){return document.getElementById(i)};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
-function svg(i,col,sz){var s=el('span','si');s.innerHTML='<svg viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">'+IC[i]+'</svg>';return s;}
+var SVGNS='http://www.w3.org/2000/svg',ICN={};
+var OKT={path:1,circle:1,rect:1,line:1,polyline:1,polygon:1,ellipse:1,g:1};
+var OKA={d:1,cx:1,cy:1,r:1,rx:1,ry:1,x:1,y:1,x1:1,x2:1,y1:1,y2:1,width:1,height:1,points:1,transform:1};
+function svgCol(c){return typeof c==='string'&&/^(#[0-9a-fA-F]{3,8}|currentColor|var\(--[a-z-]+\))$/.test(c)?c:'#8B93A9';}
+function safeClone(n){
+  if(n.nodeType!==1||!OKT[n.localName])return null;
+  var c=document.createElementNS(SVGNS,n.localName),i,a,k;
+  for(i=0;i<n.attributes.length;i++){a=n.attributes[i];if(OKA[a.name])c.setAttribute(a.name,a.value);}
+  for(i=0;i<n.childNodes.length;i++){k=safeClone(n.childNodes[i]);if(k)c.appendChild(k);}
+  return c;
+}
+function svgParse(inner){
+  var d=new DOMParser().parseFromString('<svg xmlns="'+SVGNS+'">'+inner+'</svg>','image/svg+xml').documentElement;
+  return(d&&d.localName==='svg'&&!d.getElementsByTagName('parsererror').length)?Array.prototype.slice.call(d.childNodes):[];
+}
+function svgRaw(inner,col,sz,ck){
+  var s=el('span','si'),v=document.createElementNS(SVGNS,'svg'),n=Math.max(1,Math.min(200,+sz||18)),nodes=(ck!==undefined&&ICN[ck])||svgParse(inner);
+  if(ck!==undefined&&!ICN[ck])ICN[ck]=nodes;
+  v.setAttribute('viewBox','0 0 24 24');v.setAttribute('width',n);v.setAttribute('height',n);v.setAttribute('fill','none');
+  v.setAttribute('stroke',svgCol(col));v.setAttribute('stroke-width','2.2');v.setAttribute('stroke-linecap','round');v.setAttribute('stroke-linejoin','round');
+  nodes.forEach(function(x){var c=safeClone(x);if(c)v.appendChild(c);});
+  s.appendChild(v);return s;
+}
+function svg(i,col,sz){var n=parseInt(i,10);return svgRaw(n>=0&&IC[n]?IC[n]:'',col,sz,'i'+n);}
 function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function fk(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2]);}
 function ad(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);}
 function fmt(k){return fk(k).toLocaleDateString('ru-RU',{day:'numeric',month:'long'});}
 function mg(d){return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'}).replace(/^\d+\s/,'');}
 function cf(id){for(var i=0;i<cats.length;i++)if(cats[i].id===id)return cats[i];return{id:'',n:'Без категории',c:'#8B93A9',i:4};}
-function tcol(p){return p.cl||cf(p.c).c;}
+function tcol(p){return okCol(p.cl)||okCol(cf(p.c).c)||'#8B93A9';}
 function cbi(p,tag){var col=tcol(p),plain=st.lm!=='cat'||!!p.cl,b=el(tag||'span','cb');b.style.background=p.done?'var(--card)':col;b.style.boxShadow=p.done?'inset 0 0 0 2px '+col:'none';if(!plain||p.done)b.append(svg(plain?18:cf(p.c).i,p.done?col:'#fff',17));return b;}
 function nid(){return Date.now()+Math.random();}
 function put(k,p){(plans[k]=plans[k]||[]).push(p);}
@@ -1765,7 +1815,7 @@ function il1(tap){
 function ilSearch(){
   var w=ilw();
   var sb=el('div','sbar');sb.style.height='38px';
-  sb.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--mute)"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span style="font-size:13px">стоматолог</span>';
+  var si=svgRaw('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>','currentColor',16);si.style.color='var(--mute)';var stx=el('span','','стоматолог');stx.style.fontSize='13px';sb.append(si,stx);
   var it=el('div','sitem');it.style.background='var(--card)';
   var dot=el('span','sdot');dot.style.background='#19B5A5';
   var inf=el('div');inf.append(el('b','','Запись к стоматологу'),el('small','','14 декабря · 16:30'));
@@ -1883,7 +1933,7 @@ function sg(k,o){return seg(o,String(st[k]),function(v){sv(k,v);});}
 function sv(k,v){st[k]=typeof DEF[k]==='number'?+v:v;ss();ap();drawWd();draw();drawCats();drawSet();if(sh&&sh.view)drawSh();}
 function sph(t,c){var h=el('div','sph'),b=el('button','ic','‹');b.setAttribute('aria-label','Назад');b.onclick=function(){sp='';se=null;drawSet();window.scrollTo(0,0);};h.append(b,el('h2','',t));c.append(h);}
 function hasTasks(p){return Object.keys(p||{}).some(function(k){return p[k]&&p[k].length;});}
-function normPlans(){Object.keys(plans).forEach(function(k){plans[k].forEach(function(p){if(typeof p.c==='number')p.c=OM[p.c]||'imp';});});}
+function normPlans(){sanitize();Object.keys(plans).forEach(function(k){plans[k].forEach(function(p){if(typeof p.c==='number')p.c=OM[p.c]||'imp';});});}
 function loadLocal(){plans=ld(K1,{});cats=ld(K2,null)||JSON.parse(JSON.stringify(DC));normPlans();if(!cats.some(function(x){return x.id===cat;}))cat=cats[0].id;}
 function redraw(){draw();drawCats();drawSh();if(tab==='s')drawSet();}
 function mig(id,v){try{if(v===undefined)return localStorage.getItem('calendar.mig.'+id);localStorage.setItem('calendar.mig.'+id,v);}catch(e){}return null;}
