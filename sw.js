@@ -1,4 +1,4 @@
-const CACHE_NAME = 'calendar-v11'; // Если будешь менять код сайта, меняй v4 на v5, v6 и т.д.
+const CACHE_NAME = 'calendar-v12'; // Если будешь менять код сайта, меняй v4 на v5, v6 и т.д.
 const ASSETS = [
   './',
   './index.html',
