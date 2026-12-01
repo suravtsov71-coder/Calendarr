@@ -2,7 +2,6 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" id="themeColorMeta" content="#F3F5F9">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-n2fEpVvNzzoLRwrY2rNz5hoodsLq/Fh/h7e6LzWKSEg=' 'sha256-O1pO3IyWh0xd2ZRq7OBFWTMLrtiq/DWBUvYvMUYb3TA=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com; frame-src https://*.firebaseapp.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <style id="antiframe">html{display:none!important}</style>
@@ -16,12 +15,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F3F5F9;--card:#FFFFFF;--ink:#171B2A;--mute:#7A8196;--line:#E4E8F0;--acc:#171B2A;--soft:#EDEFF5;--ok:#2FB67C;color-scheme:light;background:var(--bg);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#10131C;--card:#181C28;--ink:#EEF0F7;--mute:#8B93A9;--line:#262B3A;--acc:#EEF0F7;--soft:#232838;--ok:#46D49A;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#10131C;--card:#181C28;--ink:#EEF0F7;--mute:#8B93A9;--line:#262B3A;--acc:#EEF0F7;--soft:#232838;--ok:#46D49A;color-scheme:dark}
+:root{--bg:#F3F5F9;--card:#FFFFFF;--ink:#171B2A;--mute:#7A8196;--line:#E4E8F0;--acc:#4A5BEF;--soft:#EDEFF5;--ok:#2FB67C;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#10131C;--card:#181C28;--ink:#EEF0F7;--mute:#8B93A9;--line:#262B3A;--acc:#8C99FF;--soft:#232838;--ok:#46D49A;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10131C;--card:#181C28;--ink:#EEF0F7;--mute:#8B93A9;--line:#262B3A;--acc:#8C99FF;--soft:#232838;--ok:#46D49A;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-html,body{overflow-x:hidden;max-width:100%;background:var(--bg)}
+html,body{overflow-x:hidden;max-width:100%}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{background:var(--bg);color:var(--ink);font-family:'Onest',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.35;-webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit}
@@ -67,7 +66,7 @@ textarea.in{height:auto;padding:10px 12px;resize:none;display:block}
 .day.we .n{color:var(--mute)}
 .day.now .n{background:var(--acc);color:var(--card)}
 .day.sel{box-shadow:inset 0 0 0 2px var(--ink)}
-.day.pd{background:color-mix(in srgb,var(--acc) 14%,var(--card));box-shadow:inset 0 0 0 2px var(--acc)}
+.day.pd{background:color-mix(in srgb,var(--acc) 20%,var(--card));box-shadow:inset 0 0 0 2px var(--acc)}
 .ch{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:var(--cln,2);line-clamp:var(--cln,2);overflow:hidden;font-size:var(--cfs,10.5px);line-height:1.15;font-weight:500;border-radius:4px;padding:1px 3px;text-align:left;color:var(--ink);overflow-wrap:anywhere;word-break:break-word;hyphens:none}
 .ch.rc{background:transparent!important;border-left:2px solid;border-radius:0;padding-left:4px}
 .ln{display:block;position:relative;font-size:var(--cfs,10.5px);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:8px;text-align:left}
@@ -94,6 +93,7 @@ textarea.in{height:auto;padding:10px 12px;resize:none;display:block}
 .ab{height:34px;padding:0 12px;border-radius:10px;background:var(--bg);font-size:13px;font-weight:500;flex:none}
 .ab.on{background:var(--ink);color:var(--bg)}
 
+/* Поиск вверху */
 .sbar{position:relative;display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 10px;height:44px}
 .sbar input{flex:1;border:0;background:none;height:100%;font-size:14px;min-width:0}
 .sbar input:focus{outline:none}
@@ -105,6 +105,7 @@ textarea.in{height:auto;padding:10px 12px;resize:none;display:block}
 .sitem small{display:block;font-size:12px;color:var(--mute)}
 .sdot{width:10px;height:10px;border-radius:50%;flex:none}
 
+/* Заголовок дня и действия копирования/режима */
 .dh{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px;min-height:46px}
 .dh-main{min-width:0;flex:1}
 .dh b{display:block;font-size:18px;letter-spacing:-.01em;text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -117,6 +118,7 @@ textarea.in{height:auto;padding:10px 12px;resize:none;display:block}
 .day-mode-bar button{flex:1;height:30px;border-radius:9px;font-size:12px;font-weight:500;color:var(--mute)}
 .day-mode-bar button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08);font-weight:600}
 
+/* Почасовая сетка 1:00 - 23:00 */
 .hgrid{display:grid;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg)}
 .h-allday{padding:8px 10px;background:var(--card);border-bottom:1px solid var(--line)}
 .h-allday-t{font-size:11px;font-weight:600;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
@@ -124,20 +126,22 @@ textarea.in{height:auto;padding:10px 12px;resize:none;display:block}
 .h-row:first-child{border-top:0}
 .h-lbl{width:52px;flex:none;padding:6px 6px 4px 8px;font-size:12px;color:var(--mute);border-right:1px solid var(--line);text-align:right}
 .h-slot{flex:1;padding:3px 6px;display:flex;flex-direction:column;gap:4px;min-width:0;cursor:pointer}
-.h-slot:hover{background:color-mix(in srgb,var(--ink) 4%,var(--card))}
+.h-slot:hover{background:color-mix(in srgb,var(--acc) 6%,var(--card))}
 .h-ev{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:9px;background:var(--bg);border-left:3px solid var(--c);font-size:13px;text-align:left;width:100%}
 .h-ev.done{opacity:.5;text-decoration:line-through}
 .h-ev span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* Свайпы по задачам */
 .swipe-wrap{position:relative;overflow:hidden;border-radius:14px}
 .swipe-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:13px;font-weight:600;pointer-events:none;border-radius:14px}
-.swipe-bg .s-right{color:var(--card);background:var(--ink);position:absolute;inset:0;display:flex;align-items:center;padding-left:16px;opacity:0;transition:opacity .12s}
+.swipe-bg .s-right{color:#fff;background:var(--acc);position:absolute;inset:0;display:flex;align-items:center;padding-left:16px;opacity:0;transition:opacity .12s}
 .swipe-bg .s-left{color:#fff;background:#E5484D;position:absolute;inset:0;display:flex;align-items:center;justify-content:flex-end;padding-right:16px;opacity:0;transition:opacity .12s}
 
-.sub-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--ink);font-weight:600;background:var(--soft);padding:1px 6px;border-radius:6px;margin-top:3px}
+/* Чек-лист / подзадачи внутри задачи */
+.sub-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--acc);font-weight:600;background:color-mix(in srgb,var(--acc) 12%,var(--card));padding:1px 6px;border-radius:6px;margin-top:3px}
 .chk-list{display:grid;gap:6px;margin-top:6px}
 .chk-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:11px;background:var(--bg)}
-.chk-row input[type="checkbox"]{width:18px;height:18px;accent-color:var(--ink);cursor:pointer;flex:none}
+.chk-row input[type="checkbox"]{width:18px;height:18px;accent-color:var(--acc);cursor:pointer;flex:none}
 .chk-row span{flex:1;font-size:14px;overflow-wrap:anywhere}
 .chk-row.done span{text-decoration:line-through;color:var(--mute)}
 .chk-del{width:26px;height:26px;border-radius:8px;color:var(--mute);font-size:16px;flex:none}
@@ -145,6 +149,7 @@ textarea.in{height:auto;padding:10px 12px;resize:none;display:block}
 .chk-add .in{height:40px;flex:1}
 .chk-add .ab{height:40px}
 
+/* Умный ввод и форма снизу + голосовой ввод */
 .add-box{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .add{display:flex;gap:8px;align-items:center}
 .add .in{height:50px;flex:1}
@@ -152,7 +157,7 @@ textarea.in{height:auto;padding:10px 12px;resize:none;display:block}
 .mic-btn.rec{background:#E5484D;border-color:#E5484D;color:#fff;animation:pulseMic 1.2s infinite}
 @keyframes pulseMic{0%,100%{box-shadow:0 0 0 0 rgba(229,72,77,.45)}50%{box-shadow:0 0 0 8px rgba(229,72,77,0)}}
 .go{width:50px;height:50px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:26px;flex:none}
-.nlp-hint{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--soft);color:var(--ink);font-size:12px;font-weight:500;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;line-height:1.4}
+.nlp-hint{margin-top:6px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--acc) 11%,var(--card));color:var(--acc);font-size:12px;font-weight:500;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;line-height:1.4}
 .nlp-detail{display:block;color:var(--mute);font-weight:400;margin-top:2px}
 .add2{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 0}
 .add2 .in{width:96px;height:42px}
@@ -191,7 +196,7 @@ li.done .tt{color:var(--mute);text-decoration:line-through}
 .ms{display:block;font-size:12px;color:var(--mute)}
 .ms.red{color:#E5484D}
 .ms.wn{color:#E08A00}
-.gb{font-size:13px;font-weight:600;color:var(--ink);flex:none;padding:6px 4px}
+.gb{font-size:13px;font-weight:600;color:var(--acc);flex:none;padding:6px 4px}
 .ar>small{color:var(--mute);font-size:20px}
 #ag>.seg button{flex:1 1 auto;padding:0 6px;font-size:12px}
 .dlr{display:flex;align-items:center;gap:10px;margin-top:10px;padding:8px 8px 8px 14px;border-radius:12px;background:var(--bg);font-size:14px}
@@ -250,7 +255,7 @@ nav button.on{color:var(--ink);font-weight:600}
 .pc{display:flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 10px;border-radius:19px;background:var(--bg);font-size:14px}
 #ts{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:92%;text-align:center;z-index:20;display:flex;align-items:center;gap:10px}
 #ts.show{opacity:1;pointer-events:auto}
-#ts button{color:var(--bg);font-weight:700;text-decoration:underline;flex:none}
+#ts button{color:var(--acc);font-weight:700;text-decoration:underline;flex:none}
 @keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
 @keyframes fd{from{opacity:.35}to{opacity:1}}
 @keyframes fi{from{opacity:0}to{opacity:1}}
@@ -294,14 +299,14 @@ li:active{transform:scale(.99)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 .share-btn{height:28px;padding:0 10px;border-radius:9px;background:var(--soft);color:var(--ink);font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px;flex:none}
-.share-btn:hover{background:var(--bg)}
+.share-btn:hover{background:color-mix(in srgb,var(--acc) 18%,var(--soft))}
 .h-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#B7791F;background:color-mix(in srgb,#B7791F 16%,var(--card));padding:1px 7px;border-radius:6px}
 .share-box{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px;font-size:13px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
 .imp-box{display:grid;gap:8px;margin-top:8px}
 
 .rp-box{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;display:grid;gap:8px}
 .rp-box .in{background:var(--card);height:42px}
-.rp-parsed{font-size:12px;font-weight:600;color:var(--ink)}
+.rp-parsed{font-size:12px;font-weight:600;color:var(--acc)}
 .rp-err{font-size:12px;color:#E5484D}
 </style>
 </head>
@@ -347,12 +352,14 @@ li:active{transform:scale(.99)}
         <button type="button" data-dmode="hours">По часам (1:00–23:00)</button>
       </div>
 
+      <!-- Сначала список дел или сетка по часам -->
       <div id="dayContent">
         <ul id="ls"></ul>
         <div id="hrBox" hidden></div>
         <div id="dlb"></div>
       </div>
 
+      <!-- Затем добавление нового дела (умный парсер + голос) -->
       <div class="add-box">
         <div class="add">
           <input class="in" type="text" id="ax" placeholder="Скажите или напишите: завтра в 18:30 созвон, обсудить бюджет" maxlength="260" aria-label="Новое дело" autocomplete="off">
@@ -528,33 +535,16 @@ function segMark(key,b){var on=b.parentNode&&b.parentNode.querySelector('.on');l
 function segFx(key,b){requestAnimationFrame(function(){var m=lastSeg;if(RM||!m||m.key!==key||Date.now()-m.t>800||!b.isConnected||!b.getClientRects().length||!b.animate)return;lastSeg=null;var dx=m.x-b.getBoundingClientRect().left;if(Math.abs(dx)<2)return;b.animate([{transform:'translateX('+dx+'px)'},{transform:'none'}],{duration:280,easing:'cubic-bezier(.3,.9,.3,1)'});});}
 function seg(o,cur,fn){var d=el('div','seg'),key=o.map(function(a){return a[1];}).join('|');o.forEach(function(a){var b=el('button',a[0]===cur?'on':'',a[1]);if(a[0]===cur)segFx(key,b);b.onclick=function(){if(a[0]!==cur)segMark(key,b);fn(a[0]);};d.append(b);});return d;}
 function pills(o,cur,fn){var d=el('div','tabs');o.forEach(function(a){var b=el('button',a[0]===cur?'on':'',a[1]);b.onclick=function(){fn(a[0]);};d.append(b);});return d;}
-
-function isDarkEffective(){
-  if(st.theme==='dark')return true;
-  if(st.theme==='light')return false;
-  return !!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);
-}
-
-function ap(){
-  var r=document.documentElement;
-  if(st.theme==='auto')r.removeAttribute('data-theme');
-  else r.setAttribute('data-theme',st.theme);
-  var dark=isDarkEffective();
-  var fallbackAcc=dark?'#EEF0F7':'#171B2A';
-  r.style.setProperty('--acc',st.acc||fallbackAcc);
-  r.style.setProperty('--cfs',FS[st.fs]||FS.m);
-  r.style.setProperty('--cln',String(st.ln));
-  var meta=$('themeColorMeta');
-  if(meta)meta.setAttribute('content',dark?'#10131C':'#F3F5F9');
-}
-
+function ap(){var r=document.documentElement;if(st.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',st.theme);if(st.acc)r.style.setProperty('--acc',st.acc);else r.style.removeProperty('--acc');r.style.setProperty('--cfs',FS[st.fs]||FS.m);r.style.setProperty('--cln',String(st.ln));}
 var now=new Date(),sel=new Date(now.getFullYear(),now.getMonth(),now.getDate()),view=new Date(sel.getFullYear(),sel.getMonth(),1);
 function ws0(){return ad(sel,-((sel.getDay()-st.ws+7)%7));}
 
+/* Умный парсер разговорной речи: название, описание, время и день */
 function parseSmartInput(raw, baseDate){
   var text=raw.trim(), matchedDate=null, matchedTime=null, matchedDesc='', labels=[];
   var base=new Date(baseDate.getFullYear(),baseDate.getMonth(),baseDate.getDate());
 
+  // 1. Извлекаем явное описание после разделителей (" — ", " - ", ": ", " / ", " (описание) ") или фраз "с пометкой / заметка / описание / детали / чтобы"
   var explicitDescParts=[];
   var parenMatch=text.match(/\(([^()]{2,200})\)\s*$/);
   if(parenMatch){
@@ -581,6 +571,7 @@ function parseSmartInput(raw, baseDate){
     matchedDesc=explicitDescParts.join(' · ');
   }
 
+  // 2. Время: "в 18:30", "18:30", "в 9 утра", "в 7 вечера", "в полдень", "в полночь", "в 15 часов", "в 8 с половиной"
   var halfMatch=text.match(/(?:^|\s)(?:в\s+)?([01]?\d|2[0-3])\s+с\s+половиной(?=\s|$|[.,!?])/i);
   if(halfMatch){
     var hhHalf=String(+halfMatch[1]).padStart(2,'0');
@@ -615,6 +606,7 @@ function parseSmartInput(raw, baseDate){
     }
   }
 
+  // 3. Относительные дни и интервалы ("сегодня", "завтра", "послезавтра", "через N дней/недель")
   var relDay=text.match(/(?:^|\s)(послезавтра|завтра|сегодня)(?=\s|$|[.,!?])/i);
   if(relDay){
     var w=relDay[1].toLowerCase();
@@ -638,9 +630,10 @@ function parseSmartInput(raw, baseDate){
     }
   }
 
+  // 4. Дни недели ("в пятницу", "на следующей неделе / в след понедельник")
   if(!matchedDate){
     var wdMap={'воскресенье':0,'вс':0,'понедельник':1,'пн':1,'вторник':2,'вт':2,'среду':3,'среда':3,'ср':3,'четверг':4,'чт':4,'пятницу':5,'пятница':5,'пт':5,'субботу':6,'суббота':6,'сб':6};
-    var wdRe=new RegExp('(?:^|\s)(?:в\s+|на\s+)?(?:следующ(?:ую|ий|ее)\s+|след\.?\s+)?(' + Object.keys(wdMap).join('|') + ')(?=\s|$|[.,!?])','i');
+    var wdRe=new RegExp('(?:^|\\s)(?:в\\s+|на\\s+)?(?:следующ(?:ую|ий|ее)\\s+|след\\.?\\s+)?(' + Object.keys(wdMap).join('|') + ')(?=\\s|$|[.,!?])','i');
     var wdM=text.match(wdRe);
     if(wdM){
       var targetDow=wdMap[wdM[1].toLowerCase()];
@@ -653,9 +646,10 @@ function parseSmartInput(raw, baseDate){
     }
   }
 
+  // 5. Конкретная дата ("15 декабря", "05.12", "5/12/2026")
   if(!matchedDate){
     var monthsRu={'января':0,'январь':0,'февраля':1,'февраль':1,'марта':2,'март':2,'апреля':3,'апрель':3,'мая':4,'май':4,'июня':5,'июнь':5,'июля':6,'июль':6,'августа':7,'август':7,'сентября':8,'сентябрь':8,'октября':9,'октябрь':9,'ноября':10,'ноябрь':10,'декабря':11,'декабрь':11};
-    var mRe=new RegExp('(?:^|\s)(\d{1,2})\s+(' + Object.keys(monthsRu).join('|') + ')(?:\s+(\d{4}))?(?=\s|$|[.,!?])','i');
+    var mRe=new RegExp('(?:^|\\s)(\\d{1,2})\\s+(' + Object.keys(monthsRu).join('|') + ')(?:\\s+(\\d{4}))?(?=\\s|$|[.,!?])','i');
     var mMatch=text.match(mRe);
     if(mMatch){
       var dayNum=+mMatch[1], monIdx=monthsRu[mMatch[2].toLowerCase()];
@@ -680,10 +674,12 @@ function parseSmartInput(raw, baseDate){
     }
   }
 
+  // 6. Чистим вводные разговорные слова ("нужно", "напомни", "запланировать", "сделать") и делаем краткое название
   text=text.replace(/^(?:нужно|надо|напомни(?:\s+мне)?|запланируй|поставить\s+задачу|сделать)\s+/i,'');
   text=text.replace(/\s{2,}/g,' ').replace(/^[,;:\-\s]+|[,;:\-\s]+$/g,'').trim();
 
   var cleanTitle=text||raw.trim();
+  // Если название длинное (больше 6 слов) и отдельного описания ещё не было — выделяем краткое название и остаток в описание
   var words=cleanTitle.split(/\s+/).filter(Boolean);
   if(!matchedDesc&&words.length>6){
     cleanTitle=words.slice(0,4).join(' ');
@@ -728,6 +724,7 @@ function updateNlpPreview(){
   hintBox.hidden=false;
 }
 
+/* Голосовой ввод (Web Speech API) */
 var SpeechRecognitionCtor=window.SpeechRecognition||window.webkitSpeechRecognition||null;
 var recog=null,isListening=false;
 function toggleVoiceInput(){
@@ -782,6 +779,7 @@ function toggleVoiceInput(){
   }
 }
 
+/* Умные повторы: базовые режимы + парсер свободного текста */
 var rpCustomText='';
 function nthWeekdayOfMonth(year, month, weekday, nth){
   if(nth===-1){
@@ -808,7 +806,7 @@ function parseCustomRepeat(raw, baseDate){
     if(m)return +m[1];
     var keys=Object.keys(numWords).sort(function(a,b){return b.length-a.length;});
     for(var i=0;i<keys.length;i++){
-      if(new RegExp('(?:^|\s|в\s+|кажд(?:ый|ая|ое|ые)\s+)'+keys[i]+'(?=\s|$)','i').test(str)){
+      if(new RegExp('(?:^|\\s|в\\s+|кажд(?:ый|ая|ое|ые)\\s+)'+keys[i]+'(?=\\s|$)','i').test(str)){
         return numWords[keys[i]];
       }
     }
@@ -818,7 +816,7 @@ function parseCustomRepeat(raw, baseDate){
   function extractDow(str){
     var keys=Object.keys(dowWords).sort(function(a,b){return b.length-a.length;});
     for(var i=0;i<keys.length;i++){
-      if(new RegExp('(?:^|\s|в\s+|по\s+|кажд(?:ый|ая|ую|ым)\s+(?:второй|вторую|третий|третью|четвёртый|четвертый|четвёртую|четвертую|последний|последнюю)?\s*)'+keys[i]+'(?=\s|$)','i').test(str)){
+      if(new RegExp('(?:^|\\s|в\\s+|по\\s+|кажд(?:ый|ая|ую|ым)\\s+(?:второй|вторую|третий|третью|четвёртый|четвертый|четвёртую|четвертую|последний|последнюю)?\\s*)'+keys[i]+'(?=\\s|$)','i').test(str)){
         return dowWords[keys[i]];
       }
     }
@@ -840,7 +838,7 @@ function parseCustomRepeat(raw, baseDate){
   var foundDows=[];
   Object.keys(dowWords).forEach(function(k){
     var idx=dowWords[k];
-    if(new RegExp('(?:^|[\s,;]+)(?:в\s+|по\s+|кажд(?:ую|ый|ое)\s+)?'+k+'(?=$|[\s,;]+)','i').test(q)){
+    if(new RegExp('(?:^|[\\s,;]+)(?:в\\s+|по\\s+|кажд(?:ую|ый|ое)\\s+)?'+k+'(?=$|[\\s,;]+)','i').test(q)){
       if(foundDows.indexOf(idx)<0)foundDows.push(idx);
     }
   });
@@ -972,6 +970,7 @@ function nthWeekday(yr,mo,dow,nth){
   return new Date(yr,mo,1+add);
 }
 
+/* Расширенный пул ироничных шуток, поздравлений, советов и однострочная реклама в конце */
 var IRONIC_JOKES=[
   'Ирония дня: мы так усердно планируем счастье в календаре, что забываем порадоваться ему в реальном времени.',
   'Поздравляем с поводом! Если сегодня всё пойдёт по плану — проверьте, не приснилось ли вам это.',
@@ -1282,6 +1281,7 @@ function drawCats(){
 }
 function ago(k){var n=Math.round((fk(key(new Date()))-fk(k))/864e5);return n===1?'вчера':n+' '+plural(n,'день','дня','дней')+' назад';}
 
+/* Элемент задачи со свайпами + счётчиком подзадач */
 function item(p,k){
   var wrap=el('div','swipe-wrap');
   var bg=el('div','swipe-bg');
@@ -1379,6 +1379,7 @@ function item(p,k){
 
 function dd(k){return Math.round((fk(k)-fk(key(new Date())))/864e5);}
 
+/* Почасовая сетка с 1:00 до 23:00 */
 function drawHours(list,k){
   var box=$('hrBox');box.textContent='';
   var allDay=srt(list.filter(function(p){return !p.time;}));
@@ -1456,6 +1457,7 @@ function drawDay(){
   if(up.length){bx.append(el('div','lab','Скоро срок'));up.slice(0,4).forEach(function(x){var r=el('button','dlx'),f=el('span','fl','⚑'),n=dd(x.k);f.style.color=tcol(x.p);r.append(f,el('span','dt',x.p.t),el('small','',fmt(x.k)+' · '+(n<=0?'сегодня':n===1?'завтра':'через '+n+' дн.')));r.onclick=function(){sh={id:x.p.id,tab:'d'};drawSh();};bx.append(r);});}
 }
 
+/* Поиск по всем дням */
 function drawSearch(){
   var q=searchQ.trim().toLowerCase();
   var box=$('sres');
@@ -1495,6 +1497,7 @@ function drawSearch(){
   });
 }
 
+/* Исключаем категорию праздников из верхнего раздела «Задачи» */
 function isHolidayTask(p){
   return !!(p&& (p.holiday || p.c==='holidays'));
 }
@@ -1550,6 +1553,7 @@ function showSheet(){shOn=true;var x=$('shx');x.style.maxHeight=Math.min(window.
 function hideSheet(){shOn=false;$('bk').classList.remove('on');$('shx').classList.remove('on');setTimeout(function(){if(!shOn){$('shr').textContent='';$('shb').textContent='';}},420);}
 function closeSh(){sh=null;drawSh();}
 
+/* Шторка копирования дня или выбранного набора дел */
 function drawCopyDaySh(){
   if(!shOn)showSheet();
   var r=$('shr'),s=$('shb');r.textContent='';s.textContent='';
@@ -1570,7 +1574,7 @@ function drawCopyDaySh(){
       var checked=sh.pickedIds.indexOf(p.id)>=0;
       var rw=el('label','row');
       var cb=el('input');cb.type='checkbox';cb.checked=checked;
-      cb.style.cssText='width:18px;height:18px;accent-color:var(--ink)';
+      cb.style.cssText='width:18px;height:18px;accent-color:var(--acc)';
       cb.onchange=function(){
         if(cb.checked){if(sh.pickedIds.indexOf(p.id)<0)sh.pickedIds.push(p.id);}
         else sh.pickedIds=sh.pickedIds.filter(function(id){return id!==p.id;});
@@ -1884,6 +1888,7 @@ function il7(){
   w.append(c,sw,ig);return w;
 }
 
+/* В разделе «Настройки -> Как пользоваться» упоминаем только возможность поделиться поздравлением и советом (без упоминания рекламы) */
 function helpSteps(c){
   c.append(el('div','sub2','Пошаговое знакомство с приложением — от быстрого создания дел до удобных настроек.'));
   [
@@ -2081,7 +2086,7 @@ function drawSet(){
     c.append(el('div','lab','Тема'),sg('theme',[['auto','Авто'],['light','Светлая'],['dark','Тёмная']]));
     c.append(el('div','lab','Акцентный цвет'));
     var sw=el('div','sw2');
-    ['','#171B2A','#2E90FA','#2FB67C','#E255A1','#FF9F1C','#8B93A9','#FF5A5F'].forEach(function(col){var b=el('button','sq'+(st.acc===col?' on':''),col?'':'Авто');b.style.background=col||'var(--soft)';b.setAttribute('aria-label','Акцентный цвет');b.onclick=function(){sv('acc',col);};sw.append(b);});
+    ['','#4A5BEF','#2E90FA','#2FB67C','#E255A1','#FF9F1C','#A855F7','#FF5A5F'].forEach(function(col){var b=el('button','sq'+(st.acc===col?' on':''),col?'':'Авто');b.style.background=col||'var(--soft)';b.setAttribute('aria-label','Акцентный цвет');b.onclick=function(){sv('acc',col);};sw.append(b);});
     c.append(sw);v.append(c);
   }else if(sp==='cal'){
     sph('Календарь',c);
@@ -2197,10 +2202,6 @@ $('dayModeBar').onclick=function(e){
 };
 $('qsearch').oninput=function(){searchQ=this.value;drawSearch();};
 $('qclear').onclick=function(){searchQ='';$('qsearch').value='';drawSearch();$('qsearch').focus();};
-
-if(window.matchMedia){
-  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(st.theme==='auto')ap();});
-}
 
 var sx=0,sy=0;
 $('cal').addEventListener('touchstart',function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY;},{passive:true});
